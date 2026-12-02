@@ -9,8 +9,5 @@ export default factories.createCoreRouter("api::news.news", {
     find: {
       auth: false,
     },
-    create: {
-      auth: false,
-    },
   },
 });
