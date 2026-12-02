@@ -9,8 +9,5 @@ export default factories.createCoreRouter("api::event.event", {
     find: {
       auth: false,
     },
-    create: {
-      auth: false,
-    },
   },
 });

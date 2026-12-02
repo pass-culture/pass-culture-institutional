@@ -9,8 +9,5 @@ export default factories.createCoreRouter('api::ressourcepass.ressourcepass',{
       find: {
         auth: false,
       },
-      create: {
-        auth: false,
-      },
     },
   });
