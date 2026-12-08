@@ -41,6 +41,7 @@
   },
   "resolutions": {
     "@casl/ability": "6.7.5",
+    "axios": "1.21.1",
     "tar": "7.5.24"
   },
   "engines": {
