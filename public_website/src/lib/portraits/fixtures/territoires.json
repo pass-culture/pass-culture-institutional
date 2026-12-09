@@ -1,0 +1,62 @@
+[
+  {
+    "code": "FR",
+    "level": "country",
+    "slug": "france",
+    "label": "France",
+    "label_in": "en France",
+    "parent": null,
+    "children": [
+      "R11",
+      "R24",
+      "R27",
+      "R28",
+      "R32",
+      "R44",
+      "R52",
+      "R53",
+      "R75",
+      "R76",
+      "R84",
+      "R93",
+      "R94",
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R06",
+      "COM"
+    ]
+  },
+  {
+    "code": "R84",
+    "level": "region",
+    "slug": "auvergne-rhone-alpes",
+    "label": "Auvergne-Rhône-Alpes",
+    "label_in": "en Auvergne-Rhône-Alpes",
+    "parent": "FR",
+    "children": [
+      "D01",
+      "D03",
+      "D07",
+      "D15",
+      "D26",
+      "D38",
+      "D42",
+      "D43",
+      "D63",
+      "D69",
+      "D73",
+      "D74"
+    ]
+  },
+  {
+    "code": "D69",
+    "level": "department",
+    "slug": "rhone",
+    "label": "Rhône",
+    "label_in": "dans le Rhône",
+    "parent": "R84",
+    "children": []
+  }
+]

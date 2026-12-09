@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "period": "2026-S2",
+  "last_month": "2026-12",
+  "last_month_label": "fin décembre 2026",
+  "generated_at": "2027-01-08T09:00:00Z",
+  "key_figures": [
+    {
+      "block": "beneficiary_coverage",
+      "series": "19",
+      "field": "last_value",
+      "label": "des 18 ans inscrits"
+    },
+    {
+      "block": "beneficiary",
+      "field": "total_actual_beneficiaries",
+      "label": "bénéficiaires actuels"
+    },
+    {
+      "block": "cultural_partner",
+      "field": "total_active_partners_global",
+      "label": "partenaires actifs"
+    },
+    {
+      "block": "diversity",
+      "field": "share_3plus_category_booked_beneficiaries",
+      "label": "réservent 3+ catégories"
+    },
+    {
+      "block": "diversity_amount",
+      "series": "avg_actual_amount_spent_at_expiration",
+      "field": "last_value",
+      "label": "dépensés à l’expiration"
+    },
+    {
+      "block": "institution_activity",
+      "field": "share_engaged_institutions",
+      "label": "des établissements actifs"
+    }
+  ],
+  "home_key_figures": [
+    {
+      "block": "beneficiary",
+      "field": "total_beneficiaries",
+      "label": "jeunes crédités depuis 2021"
+    },
+    {
+      "block": "beneficiary_coverage",
+      "series": "19",
+      "field": "last_value",
+      "label": "des jeunes de 18 ans inscrits"
+    },
+    {
+      "block": "cultural_partner",
+      "field": "total_active_partners_global",
+      "label": "partenaires culturels actifs"
+    }
+  ]
+}
