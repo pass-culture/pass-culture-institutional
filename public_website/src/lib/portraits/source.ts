@@ -1,47 +1,72 @@
-import type { PortraitPageProps, Territoire } from './contrat'
-import { lireFichierTerritoire, lireManifest, lireTerritoires } from './lecture'
+import type {
+  PortraitPageProps,
+  PortraitsHomeProps,
+  Territory,
+} from './contract'
+import { franceShapes, headerMap } from './maps'
+import { readManifest, readTerritories, readTerritoryFile } from './reader'
 
 // Seul point de contact entre les pages et la data. Assemble, ne calcule rien.
 
 // Les fiches ne sont générées que si PORTRAITS_ENABLED=true au build.
-export const portraitsActives = () =>
+export const portraitsEnabled = () =>
   process.env['PORTRAITS_ENABLED'] === 'true'
 
 // Lu une seule fois par build ; relu à chaque requête en dev pour suivre les fixtures.
-let territoires: Promise<Territoire[]> | undefined
-export const chargerTerritoires = () =>
+let territories: Promise<Territory[]> | undefined
+export const loadTerritories = () =>
   process.env['NODE_ENV'] === 'production'
-    ? (territoires ??= lireTerritoires())
-    : lireTerritoires()
+    ? (territories ??= readTerritories())
+    : readTerritories()
 
-export async function propsFiche(slug: string): Promise<PortraitPageProps> {
-  const tous = await chargerTerritoires()
-  const parCode = (code: string | null) =>
-    tous.find((t) => t.code === code) ?? null
+export async function portraitProps(slug: string): Promise<PortraitPageProps> {
+  const all = await loadTerritories()
+  const byCode = (code: string | null) =>
+    all.find((t) => t.code === code) ?? null
 
-  const territoire = tous.find((t) => t.slug === slug)
-  if (!territoire) throw new Error(`[Portraits] Territoire inconnu : ${slug}`)
-  const parent = parCode(territoire.parent)
+  const territory = all.find((t) => t.slug === slug)
+  if (!territory) throw new Error(`[Portraits] Unknown territory: ${slug}`)
+  const parent = byCode(territory.parent)
 
   // Fiche département : département, région, France. Fiche région : région, France.
-  const candidates = [territoire, parent, parCode('FR')].filter(
-    (t): t is Territoire => t !== null
+  const candidates = [territory, parent, byCode('FR')].filter(
+    (t): t is Territory => t !== null
   )
   const zones = candidates.filter(
     (t, i) => candidates.findIndex((u) => u.code === t.code) === i
   )
 
-  const [manifest, ...fichiers] = await Promise.all([
-    lireManifest(),
-    ...zones.map((zone) => lireFichierTerritoire(zone.code)),
+  const [manifest, ...files] = await Promise.all([
+    readManifest(),
+    ...zones.map((zone) => readTerritoryFile(zone.code)),
   ])
 
   return {
-    territoire,
+    territory,
     parent,
     zones,
     lastMonthLabel: manifest.last_month_label,
     keyFigures: manifest.key_figures,
-    blocks: Object.fromEntries(fichiers.map((f) => [f.code, f.blocks])),
+    blocks: Object.fromEntries(files.map((f) => [f.code, f.blocks])),
+    map: headerMap(territory, all),
+  }
+}
+
+export async function homeProps(): Promise<PortraitsHomeProps> {
+  const all = await loadTerritories()
+  const france = all.find((t) => t.level === 'country')
+  if (!france)
+    throw new Error('[Portraits] France is missing from territoires.json')
+
+  const [manifest, file] = await Promise.all([
+    readManifest(),
+    readTerritoryFile(france.code),
+  ])
+  return {
+    france,
+    territories: all.filter((t) => france.children.includes(t.code)),
+    figures: manifest.home_key_figures,
+    blocks: file.blocks,
+    map: franceShapes(),
   }
 }

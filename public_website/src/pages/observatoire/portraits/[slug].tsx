@@ -2,87 +2,100 @@ import React from 'react'
 import type { GetStaticPaths, GetStaticProps } from 'next'
 import Head from 'next/head'
 
-import type { PortraitPageProps, Territoire } from '@/lib/portraits/contrat'
+import type { PortraitPageProps, Territory } from '@/lib/portraits/contract'
 import {
-  chargerTerritoires,
-  portraitsActives,
-  propsFiche,
+  loadTerritories,
+  portraitProps,
+  portraitsEnabled,
 } from '@/lib/portraits/source'
-import { phraseIntroduction, PORTRAITS_PATH } from '@/lib/portraits/textes'
+import { introSentence, PORTRAITS_PATH } from '@/lib/portraits/texts'
 import { PageWrapper } from '@/theme/style'
-import { ChiffresCles } from '@/ui/components/portraits/ChiffresCles'
-import { EnTeteFiche } from '@/ui/components/portraits/EnTeteFiche'
-import { FilAriane } from '@/ui/components/portraits/FilAriane'
-import { SectionBeneficiaires } from '@/ui/components/portraits/SectionBeneficiaires'
+import { BeneficiariesSection } from '@/ui/components/portraits/BeneficiariesSection'
+import { Breadcrumb } from '@/ui/components/portraits/Breadcrumb'
+import { CollectiveSection } from '@/ui/components/portraits/CollectiveSection'
+import { DataRequestBanner } from '@/ui/components/portraits/DataRequestBanner'
+import { KeyFigures } from '@/ui/components/portraits/KeyFigures'
+import { PartnersSection } from '@/ui/components/portraits/PartnersSection'
+import { PortraitHeader } from '@/ui/components/portraits/PortraitHeader'
+import { PracticesSection } from '@/ui/components/portraits/PracticesSection'
+import { PrintStyles } from '@/ui/components/portraits/PrintStyles'
 import { fetchLayoutData } from '@/utils/fetchCMS'
 
-const ficheHref = (territoire: Territoire) =>
-  `${PORTRAITS_PATH}/${territoire.slug}`
+const portraitHref = (territory: Territory) =>
+  `${PORTRAITS_PATH}/${territory.slug}`
 
-function lienRetour(territoire: Territoire, parent: Territoire | null) {
-  if (territoire.level === 'country')
+function backLink(territory: Territory, parent: Territory | null) {
+  if (territory.level === 'country')
     return { label: 'Retour à la carte', href: PORTRAITS_PATH }
-  if (territoire.level === 'department' && parent)
-    return { label: parent.label, href: ficheHref(parent) }
+  if (territory.level === 'department' && parent)
+    return { label: parent.label, href: portraitHref(parent) }
   return { label: 'Retour à la France', href: `${PORTRAITS_PATH}/france` }
 }
 
-export default function FichePortrait(props: PortraitPageProps) {
-  const { territoire, parent, zones, keyFigures, blocks } = props
-  const blocksTerritoire = blocks[territoire.code]
-  if (!blocksTerritoire) return null
+export default function PortraitPage(props: PortraitPageProps) {
+  const { territory, parent, zones, keyFigures, blocks, map, lastMonthLabel } =
+    props
+  const territoryBlocks = blocks[territory.code]
+  if (!territoryBlocks) return null
 
   // La France n'apparaît pas dans le fil : la page d'accueil Portraits porte la carte nationale.
-  const ancetres = parent && parent.level !== 'country' ? [parent] : []
+  const ancestors = parent && parent.level !== 'country' ? [parent] : []
 
   return (
     <PageWrapper>
+      <PrintStyles />
       <Head>
-        <title>{`${territoire.label} · Portrait de territoire · Observatoire du pass Culture`}</title>
+        <title>{`${territory.label} · Portrait de territoire · Observatoire du pass Culture`}</title>
         <meta
           name="description"
-          content={phraseIntroduction(territoire, parent, blocksTerritoire)}
+          content={introSentence(territory, parent, territoryBlocks)}
         />
       </Head>
-      <FilAriane
-        liens={[
+      <Breadcrumb
+        links={[
           { label: 'Accueil', href: '/' },
           { label: 'Observatoire', href: '/observatoire' },
           { label: 'Portrait de territoire', href: PORTRAITS_PATH },
-          ...ancetres.map((t) => ({ label: t.label, href: ficheHref(t) })),
+          ...ancestors.map((t) => ({ label: t.label, href: portraitHref(t) })),
         ]}
-        courant={territoire.label}
+        current={territory.label}
       />
-      <EnTeteFiche
-        territoire={territoire}
+      <PortraitHeader
+        territory={territory}
         parent={parent}
-        lienRetour={lienRetour(territoire, parent)}
-        blocks={blocksTerritoire}
+        backLink={backLink(territory, parent)}
+        blocks={territoryBlocks}
+        map={map}
+        lastMonthLabel={lastMonthLabel}
       />
-      <ChiffresCles
-        territoire={territoire}
-        chiffres={keyFigures}
-        blocks={blocksTerritoire}
+      <KeyFigures
+        territory={territory}
+        figures={keyFigures}
+        blocks={territoryBlocks}
       />
-      <SectionBeneficiaires zones={zones} blocks={blocks} />
+      <BeneficiariesSection zones={zones} blocks={blocks} />
+      <PartnersSection zones={zones} blocks={blocks} />
+      <PracticesSection zones={zones} blocks={blocks} />
+      <CollectiveSection zones={zones} blocks={blocks} />
+      <DataRequestBanner onPortrait />
     </PageWrapper>
   )
 }
 
 // Sans PORTRAITS_ENABLED=true au build, aucune fiche n'est générée.
 export const getStaticPaths: GetStaticPaths = async () => {
-  if (!portraitsActives()) return { paths: [], fallback: false }
-  const territoires = await chargerTerritoires()
+  if (!portraitsEnabled()) return { paths: [], fallback: false }
+  const territories = await loadTerritories()
   return {
-    paths: territoires.map((t) => ({ params: { slug: t.slug } })),
+    paths: territories.map((t) => ({ params: { slug: t.slug } })),
     fallback: false,
   }
 }
 
 export const getStaticProps: GetStaticProps = async ({ params }) => {
-  const [fiche, layout] = await Promise.all([
-    propsFiche(String(params?.['slug'])),
+  const [portrait, layout] = await Promise.all([
+    portraitProps(String(params?.['slug'])),
     fetchLayoutData(),
   ])
-  return { props: { ...fiche, ...layout } }
+  return { props: { ...portrait, ...layout } }
 }

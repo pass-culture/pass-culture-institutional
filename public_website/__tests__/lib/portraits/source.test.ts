@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
-import { propsFiche } from '@/lib/portraits/source'
-import { phraseIntroduction } from '@/lib/portraits/textes'
+import { portraitProps } from '@/lib/portraits/source'
+import { introSentence } from '@/lib/portraits/texts'
 import {
-  formaterComplet,
-  formaterCourt,
-  libelleMois,
-  lireChamp,
-  lireChiffreCle,
-} from '@/lib/portraits/valeurs'
+  formatFull,
+  formatShort,
+  monthLabel,
+  readField,
+  readKeyFigure,
+} from '@/lib/portraits/values'
 
-const ESPACE = ' '
+const NARROW_NBSP = ' '
 
-describe('propsFiche', () => {
-  it('assemble le département, sa région et la France', async () => {
-    const props = await propsFiche('rhone')
+describe('portraitProps', () => {
+  it('gathers the department, its region and France', async () => {
+    const props = await portraitProps('rhone')
 
-    expect(props.territoire.code).toBe('D69')
+    expect(props.territory.code).toBe('D69')
     expect(props.parent?.code).toBe('R84')
     expect(props.zones.map((z) => z.code)).toEqual(['D69', 'R84', 'FR'])
     expect(Object.keys(props.blocks)).toEqual(['D69', 'R84', 'FR'])
@@ -24,73 +24,80 @@ describe('propsFiche', () => {
     expect(props.keyFigures).toHaveLength(6)
   })
 
-  it('ne garde que la France pour la fiche nationale', async () => {
-    const props = await propsFiche('france')
+  it('keeps only France for the national portrait', async () => {
+    const props = await portraitProps('france')
 
     expect(props.parent).toBeNull()
     expect(props.zones.map((z) => z.code)).toEqual(['FR'])
   })
 
-  it('échoue sur un territoire inconnu', async () => {
-    await expect(propsFiche('atlantide')).rejects.toThrow('atlantide')
+  it('fails on an unknown territory', async () => {
+    await expect(portraitProps('atlantide')).rejects.toThrow('atlantide')
   })
 })
 
-describe('lecture des valeurs', () => {
-  it('lit la last_value d’une série pour un chiffre clé', async () => {
-    const { blocks } = await propsFiche('rhone')
-    const couverture = lireChiffreCle(blocks['D69']!, {
+describe('reading values', () => {
+  it('reads a series last_value for a key figure', async () => {
+    const { blocks } = await portraitProps('rhone')
+    const coverage = readKeyFigure(blocks['D69']!, {
       block: 'beneficiary_coverage',
       series: '19',
       field: 'last_value',
       label: 'des 18 ans inscrits',
     })
 
-    expect(couverture).toEqual({ valeur: 83.4, statut: 'ok', unite: 'percent' })
+    expect(coverage).toEqual({ value: 83.4, status: 'ok', unit: 'percent' })
   })
 
-  it('donne le statut d’un champ ou d’un bloc masqué', async () => {
-    const { blocks } = await propsFiche('rhone')
+  it('gives the status of a masked field or block', async () => {
+    const { blocks } = await portraitProps('rhone')
     const rhone = blocks['D69']!
 
     expect(
-      lireChamp(rhone, 'student_coverage', 'share_engaged_students').statut
+      readField(rhone, 'student_coverage', 'share_engaged_students').status
     ).toBe('not_available')
-    expect(lireChamp(rhone, 'booking_venue', 'total_bookings').statut).toBe(
+    expect(readField(rhone, 'booking_venue', 'total_bookings').status).toBe(
       'secret'
     )
-    expect(
-      lireChamp(rhone, 'booking_venue', 'total_revenue_amount').unite
-    ).toBe('euro')
+    expect(readField(rhone, 'booking_venue', 'total_revenue_amount').unit).toBe(
+      'euro'
+    )
   })
 })
 
-describe('mise en forme', () => {
-  it('raccourcit les grands nombres comme les maquettes', () => {
-    expect(formaterCourt(2_514_593, 'count')).toBe(`2,5${ESPACE}M`)
-    expect(formaterCourt(75_045, 'count')).toBe(`75${ESPACE}k`)
-    expect(formaterCourt(26_902, 'count')).toBe(`26${ESPACE}902`)
-    expect(formaterCourt(79.4, 'percent')).toBe(`79${ESPACE}%`)
-    expect(formaterCourt(291, 'euro')).toBe(`291${ESPACE}€`)
+describe('formatting', () => {
+  it('shortens large numbers like the mockups', () => {
+    expect(formatShort(2_514_593, 'count')).toBe(`2,5${NARROW_NBSP}M`)
+    expect(formatShort(75_045, 'count')).toBe(`75${NARROW_NBSP}k`)
+    expect(formatShort(26_902, 'count')).toBe(`26${NARROW_NBSP}902`)
+    expect(formatShort(79.4, 'percent')).toBe(`79${NARROW_NBSP}%`)
+    expect(formatShort(291, 'euro')).toBe(`291${NARROW_NBSP}€`)
+    expect(formatShort(66_107_000, 'euro')).toBe(`66,1${NARROW_NBSP}M€`)
+    expect(formatShort(715_000_000, 'euro')).toBe(`715${NARROW_NBSP}M€`)
   })
 
-  it('garde une décimale dans la forme complète', () => {
-    expect(formaterComplet(81.42, 'percent')).toBe(`81,4${ESPACE}%`)
-    expect(formaterComplet(75_045, 'count')).toBe(`75${ESPACE}045`)
+  it('abbreviates from 10 000 in a donut centre', () => {
+    expect(formatShort(26_902, 'count', 10_000)).toBe(`27${NARROW_NBSP}k`)
+    expect(formatShort(3188, 'count', 10_000)).toBe(`3${NARROW_NBSP}188`)
   })
 
-  it('nomme les mois', () => {
-    expect(libelleMois('2026-01', 'court')).toBe('janv. 26')
-    expect(libelleMois('2025-09', 'long')).toBe('septembre 2025')
+  it('keeps one decimal in the full form', () => {
+    expect(formatFull(81.42, 'percent')).toBe(`81,4${NARROW_NBSP}%`)
+    expect(formatFull(75_045, 'count')).toBe(`75${NARROW_NBSP}045`)
+  })
+
+  it('names the months', () => {
+    expect(monthLabel('2026-01', 'short')).toBe('janv. 26')
+    expect(monthLabel('2025-09', 'long')).toBe('septembre 2025')
   })
 })
 
-describe('phraseIntroduction', () => {
-  it('situe le département dans sa région', async () => {
-    const { territoire, parent, blocks } = await propsFiche('rhone')
+describe('introSentence', () => {
+  it('places the department in its region', async () => {
+    const { territory, parent, blocks } = await portraitProps('rhone')
 
-    expect(phraseIntroduction(territoire, parent, blocks['D69']!)).toBe(
-      `Le département fait partie de la région Auvergne-Rhône-Alpes. 48${ESPACE}730 jeunes y ont aujourd’hui du crédit à dépenser et 846 lieux culturels y proposent des offres.`
+    expect(introSentence(territory, parent, blocks['D69']!)).toBe(
+      `Le département fait partie de la région Auvergne-Rhône-Alpes. 48${NARROW_NBSP}730 jeunes y ont aujourd’hui du crédit à dépenser et 846 lieux culturels y proposent des offres.`
     )
   })
 })

@@ -1,27 +1,27 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
 
-import { ValeurOuNc } from './ValeurOuNc'
-import type { ValeurAffichee } from '@/lib/portraits/valeurs'
+import { ValueOrNc } from './ValueOrNc'
+import type { DisplayedValue } from '@/lib/portraits/values'
 
-type Tuile = { donnee: ValeurAffichee; libelle: string }
+type Tile = { data: DisplayedValue; label: string }
 
-export function Tuiles(props: { tuiles: Tuile[] }) {
+export function StatTiles(props: { tiles: Tile[] }) {
   return (
-    <Grille>
-      {props.tuiles.map((tuile) => (
-        <Element key={tuile.libelle}>
-          <Chiffre>
-            <ValeurOuNc donnee={tuile.donnee} />
-          </Chiffre>
-          <Libelle>{tuile.libelle}</Libelle>
+    <Grid>
+      {props.tiles.map((tile) => (
+        <Element key={tile.label}>
+          <Figure>
+            <ValueOrNc data={tile.data} />
+          </Figure>
+          <Label>{tile.label}</Label>
         </Element>
       ))}
-    </Grille>
+    </Grid>
   )
 }
 
-const Grille = styled.ul`
+const Grid = styled.ul`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10.625rem, 1fr));
   gap: 1rem;
@@ -39,7 +39,7 @@ const Element = styled.li`
   `}
 `
 
-const Chiffre = styled.p`
+const Figure = styled.p`
   ${({ theme }) => css`
     font-size: 2rem;
     line-height: 1.2;
@@ -48,7 +48,7 @@ const Chiffre = styled.p`
   `}
 `
 
-const Libelle = styled.p`
+const Label = styled.p`
   ${({ theme }) => css`
     font-size: ${theme.fonts.sizes.xs};
     line-height: 1.375rem;

@@ -50,3 +50,6 @@ cacert.pem
 .yarn/*
 !.yarn/patches
 .pnp.*
+
+# portraits : données de démo générées en local (scripts/portraits/generateDemoData.mjs)
+/.portraits-demo

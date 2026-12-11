@@ -11,7 +11,7 @@ type ButtonProps = {
   variant?: ButtonVariants
   href?: string
   onClick?: () => void
-  target?: '_blank'
+  target?: '_blank' | '_self'
   className?: string
 } & ButtonHTMLAttributes<HTMLButtonElement>
 
