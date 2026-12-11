@@ -6,51 +6,8 @@
     "beneficiary": {
       "total_beneficiaries": 590400,
       "total_actual_beneficiaries": 225800,
-      "share_actual_beneficiaries": 38,
       "share_in_qpv": 9,
       "share_rural": 27
-    },
-    "beneficiary_by_age": {
-      "series": [
-        {
-          "code": "15_17",
-          "label": "15-17 ans",
-          "points": [
-            ["2026-01", 53000],
-            ["2026-02", 52822],
-            ["2026-03", 51373],
-            ["2026-04", 49245],
-            ["2026-05", 48023],
-            ["2026-06", 47966],
-            ["2026-07", 47626],
-            ["2026-08", 45969],
-            ["2026-09", 43891],
-            ["2026-10", 42905],
-            ["2026-11", 42924],
-            ["2026-12", 42388]
-          ],
-          "last_value": 42388
-        },
-        {
-          "code": "18_20",
-          "label": "18-20 ans",
-          "points": [
-            ["2026-01", 181000],
-            ["2026-02", 182456],
-            ["2026-03", 182219],
-            ["2026-04", 181075],
-            ["2026-05", 181140],
-            ["2026-06", 182758],
-            ["2026-07", 183998],
-            ["2026-08", 183483],
-            ["2026-09", 182407],
-            ["2026-10", 182786],
-            ["2026-11", 184504],
-            ["2026-12", 185484]
-          ],
-          "last_value": 185484
-        }
-      ]
     },
     "beneficiary_coverage": {
       "series": [
@@ -94,7 +51,7 @@
         }
       ]
     },
-    "cultural_partner": {
+    "cultural_partner_activity": {
       "total_active_partners_global": 4610,
       "total_cumulative_activated_partners_global": 5480,
       "share_active_partners_collective": 39,
@@ -119,65 +76,57 @@
         }
       ]
     },
-    "cultural_partner_by_type": {
+    "cultural_partner_activity_by_type": {
       "breakdown": [
         {
           "code": "spectacle_vivant",
           "label": "Spectacle vivant",
-          "value": 1141,
-          "share": 25
+          "value": 1141
         },
         {
           "code": "autre",
           "label": "Autre",
-          "value": 649,
-          "share": 14
+          "value": 649
         },
         {
           "code": "librairie",
           "label": "Librairie",
-          "value": 524,
-          "share": 11
+          "value": 524
         },
         {
           "code": "pratique_artistique",
           "label": "Pratique artistique",
-          "value": 299,
-          "share": 6
+          "value": 299
         },
         {
           "code": "arts_visuels",
           "label": "Arts visuels, galerie",
-          "value": 294,
-          "share": 6
+          "value": 294
         },
         {
           "code": "cinema",
           "label": "Cinéma",
-          "value": 230,
-          "share": 5
+          "value": 230
         },
         {
           "code": "musique_live",
           "label": "Musique live",
-          "value": 143,
-          "share": 3
+          "value": 143
         },
         {
           "code": "centre_culturel",
           "label": "Centre culturel",
-          "value": 143,
-          "share": 3
+          "value": 143
         }
       ]
     },
-    "booking_venue": {
+    "cultural_partner_booking": {
       "total_bookings": 5610000,
       "total_revenue_amount": 106900000,
       "total_collective_bookings": 98400,
       "total_collective_amount_spent": 41200000
     },
-    "booking_beneficiary": {
+    "beneficiary_booking": {
       "total_used_bookings": 1849700,
       "breakdown": [
         {
@@ -265,61 +214,36 @@
     "diversity_amount": {
       "series": [
         {
-          "code": "avg_deposit_amount_at_expiration",
+          "code": "deposit",
           "label": "Octroyé",
+          "last_value": 332,
           "points": [
-            ["2026-01", 307],
-            ["2026-02", 312],
-            ["2026-03", 313],
-            ["2026-04", 312],
-            ["2026-05", 314],
-            ["2026-06", 320],
-            ["2026-07", 325],
-            ["2026-08", 325],
-            ["2026-09", 324],
-            ["2026-10", 327],
-            ["2026-11", 333],
-            ["2026-12", 337]
-          ],
-          "last_value": 337
+            ["2024-Q4", 288],
+            ["2025-Q1", 292],
+            ["2025-Q2", 297],
+            ["2025-Q3", 302],
+            ["2025-Q4", 306],
+            ["2026-Q1", 311],
+            ["2026-Q2", 315],
+            ["2026-Q3", 325],
+            ["2026-Q4", 332]
+          ]
         },
         {
-          "code": "avg_actual_amount_spent_at_expiration",
+          "code": "spent",
           "label": "Dépensé",
+          "last_value": 286,
           "points": [
-            ["2026-01", 243],
-            ["2026-02", 253],
-            ["2026-03", 254],
-            ["2026-04", 251],
-            ["2026-05", 254],
-            ["2026-06", 265],
-            ["2026-07", 274],
-            ["2026-08", 274],
-            ["2026-09", 271],
-            ["2026-10", 276],
-            ["2026-11", 287],
-            ["2026-12", 295]
-          ],
-          "last_value": 295
-        },
-        {
-          "code": "share_amount_spent",
-          "label": "Part dépensée",
-          "points": [
-            ["2026-01", 79.2],
-            ["2026-02", 81.1],
-            ["2026-03", 81.2],
-            ["2026-04", 80.4],
-            ["2026-05", 80.9],
-            ["2026-06", 82.8],
-            ["2026-07", 84.3],
-            ["2026-08", 84.3],
-            ["2026-09", 83.6],
-            ["2026-10", 84.4],
-            ["2026-11", 86.2],
-            ["2026-12", 87.5]
-          ],
-          "last_value": 87.5
+            ["2024-Q4", 231],
+            ["2025-Q1", 235],
+            ["2025-Q2", 239],
+            ["2025-Q3", 242],
+            ["2025-Q4", 246],
+            ["2026-Q1", 250],
+            ["2026-Q2", 257],
+            ["2026-Q3", 273],
+            ["2026-Q4", 286]
+          ]
         }
       ]
     },
@@ -328,7 +252,6 @@
       "total_institutions": 3280,
       "total_engaged_institutions": 2310,
       "share_engaged_institutions": 70,
-      "total_ever_credited_institutions": 3610,
       "total_collective_bookings": 13870,
       "total_collective_amount_spent": 5020000,
       "share_deposit_spent": 40,
@@ -343,34 +266,15 @@
             ["2026-12", 68.8]
           ],
           "last_value": 68.8
-        },
-        {
-          "code": "2025-2026",
-          "label": "2025-2026",
-          "points": [
-            ["2025-09", 54],
-            ["2025-10", 80],
-            ["2025-11", 88],
-            ["2025-12", 92.8],
-            ["2026-01", 93.6],
-            ["2026-02", 94.1],
-            ["2026-03", 94.6],
-            ["2026-04", 95],
-            ["2026-05", 95.2],
-            ["2026-06", 95.4],
-            ["2026-07", 95.6],
-            ["2026-08", 95.7]
-          ],
-          "last_value": 95.7
         }
       ]
     },
     "student_coverage": {
+      "scholar_year": "2026-2027",
       "total_engaged_students": 189000,
       "share_engaged_students": 25
     },
     "institution_booking_collective_by_domain": {
-      "total_collective_bookings": 13870,
       "breakdown": [
         {
           "code": "Théâtre, expression dramatique, marionnettes",
@@ -405,7 +309,6 @@
       ]
     },
     "institution_booking_collective_by_format": {
-      "total_collective_bookings": 13870,
       "breakdown": [
         {
           "code": "Représentation",

@@ -4,7 +4,7 @@ import { axe } from 'vitest-axe'
 
 import { fireEvent, render, screen, within } from '../../index'
 import type { Territory } from '@/lib/portraits/contract'
-import { MonthlyLineChart } from '@/ui/components/portraits/MonthlyLineChart'
+import { LineChart } from '@/ui/components/portraits/LineChart'
 import { ValueOrNc } from '@/ui/components/portraits/ValueOrNc'
 import { ZoneCard } from '@/ui/components/portraits/ZoneCard'
 
@@ -16,6 +16,7 @@ const zone = (code: string, label: string): Territory => ({
   label_in: `dans ${label}`,
   parent: null,
   children: [],
+  insee_code: null,
 })
 const zones = [
   zone('D69', 'Rhône'),
@@ -68,10 +69,10 @@ describe('ZoneCard', () => {
   })
 })
 
-describe('MonthlyLineChart', () => {
+describe('LineChart', () => {
   it('gives the values in a table for screen readers', () => {
     render(
-      <MonthlyLineChart
+      <LineChart
         title="Taux de couverture dans le Rhône"
         unit="percent"
         series={[

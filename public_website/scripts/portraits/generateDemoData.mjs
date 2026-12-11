@@ -158,8 +158,13 @@ const seededRandom = (seed) => {
   }
 }
 
-// Mêmes règles d'unités que le site (values.ts) : share_ en %, amount en €, sinon effectif.
-const PERCENT_BLOCKS = ['beneficiary_coverage', 'institution_activity']
+// Mêmes règles d'unités que le site (values.ts) : share_ en %, amount en €, sinon effectif ;
+// les séries suivent l'unité de leur bloc.
+const SERIES_UNITS = {
+  beneficiary_coverage: 'percent',
+  diversity_amount: 'euro',
+  institution_activity: 'percent',
+}
 const derive = (file, code, k) => {
   const random = seededRandom(code)
   const jitter = (amplitude) => (random() - 0.5) * 2 * amplitude
@@ -184,12 +189,11 @@ const derive = (file, code, k) => {
         }))
       else if (field === 'series')
         copy.series = v.map((s) => {
-          const inPercent =
-            PERCENT_BLOCKS.includes(name) || s.code.startsWith('share')
-          const inEuros = s.code.includes('amount')
+          const inPercent = SERIES_UNITS[name] === 'percent'
+          const inEuros = SERIES_UNITS[name] === 'euro'
           const factor = inEuros ? 1 + jitter(0.05) : k
-          const points = s.points.map(([month, p]) => [
-            month,
+          const points = s.points.map(([period, p]) => [
+            period,
             p === null ? null : inPercent ? percent(p) : Math.round(p * factor),
           ])
           return { ...s, points, last_value: points[points.length - 1][1] }
@@ -209,6 +213,7 @@ const territory = (code, level, label, label_in, parent, children = []) => ({
   label_in,
   parent,
   children,
+  insee_code: /^[RD]/.test(code) ? code.slice(1) : null,
 })
 
 const departments = DEPARTMENTS.map(([c, label, region, labelIn]) =>
@@ -263,7 +268,7 @@ const write = (name, content) =>
     path.join(output, name),
     JSON.stringify(content, null, 2) + '\n'
   )
-write('territoires.json', territories)
+write('territories.json', territories)
 write('manifest.json', read('manifest.json'))
 for (const t of territories) write(`territories/${t.code}.json`, file(t))
 process.stdout.write(`${territories.length} territories written to ${output}\n`)

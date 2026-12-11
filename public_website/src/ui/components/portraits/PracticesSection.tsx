@@ -4,7 +4,7 @@ import styled, { css } from 'styled-components'
 import { BarChart } from './BarChart'
 import { DonutChart } from './DonutChart'
 import { Gauge } from './Gauge'
-import { MonthlyLineChart } from './MonthlyLineChart'
+import { LineChart } from './LineChart'
 import {
   Eyebrow,
   PortraitSection,
@@ -21,7 +21,8 @@ import {
 } from '@/lib/portraits/texts'
 import {
   formatShort,
-  monthLabel,
+  isQuarter,
+  periodLabel,
   readField,
   readLastValue,
 } from '@/lib/portraits/values'
@@ -33,23 +34,31 @@ const CATEGORY_COLORS = ['#320096', '#c1a3ff', '#2cbe6e', '#e1a605', '#f2497c']
 const OTHERS_GRAY = '#cbcdd2'
 
 const AMOUNT_COLORS: Record<string, string> = {
-  avg_deposit_amount_at_expiration: '#320096', // octroyé
-  avg_actual_amount_spent_at_expiration: '#eb0055', // dépensé
+  deposit: '#320096', // octroyé
+  spent: '#eb0055', // dépensé
 }
 
 export function PracticesSection(props: Props) {
   const { zones, blocks } = props
 
+  // Le titre des montants suit la période livrée par la data : trimestre ou mois.
+  const amountsByQuarter = zones.some((zone) => {
+    const block = blocks[zone.code]?.diversity_amount
+    return block?.series?.some((line) =>
+      line.points.some(([period]) => isQuarter(period))
+    )
+  })
+
   const categories = (zone: Territory) => {
     const b = blocks[zone.code]
     if (!b) return null
-    const block = b.booking_beneficiary
+    const block = b.beneficiary_booking
     if (block.secret_status) return <p>{TOOLTIPS[block.secret_status]}</p>
     return (
       <DonutChart
         large
         center={{
-          data: readField(b, 'booking_beneficiary', 'total_used_bookings'),
+          data: readField(b, 'beneficiary_booking', 'total_used_bookings'),
           label: 'réservations',
         }}
         unit="réservations"
@@ -100,26 +109,32 @@ export function PracticesSection(props: Props) {
     if (block.secret_status) return <p>{TOOLTIPS[block.secret_status]}</p>
     const lastValue = (code: string) =>
       readLastValue(b, 'diversity_amount', code)
-    const spent = lastValue('avg_actual_amount_spent_at_expiration')
-    const granted = lastValue('avg_deposit_amount_at_expiration')
-    const share = lastValue('share_amount_spent')
+    const spent = lastValue('spent')
+    const granted = lastValue('deposit')
+    // Remplissage de la jauge seulement : le rapport n'est jamais affiché en chiffres.
+    const fraction =
+      spent.value === null || !granted.value
+        ? null
+        : spent.value / granted.value
     const series = block.series.filter((line) => AMOUNT_COLORS[line.code])
-    const lastMonth = series[0]?.points.at(-1)?.[0]
+    const lastPeriod = series[0]?.points.at(-1)?.[0]
     return (
       <Content>
         <Gauge
-          fraction={share.value === null ? null : share.value / 100}
+          fraction={fraction}
           color="#eb0055"
           value={<ValueOrNc data={spent} />}
           caption={`dépensés en moyenne sur ${
             granted.value === null ? 'n.c.' : formatShort(granted.value, 'euro')
           } octroyés`}
           note={
-            lastMonth &&
-            `Jeunes dont le crédit a expiré en ${monthLabel(lastMonth, 'long')}`
+            lastPeriod &&
+            `Jeunes dont le crédit a expiré ${
+              isQuarter(lastPeriod) ? 'au' : 'en'
+            } ${periodLabel(lastPeriod, 'long')}`
           }
         />
-        <MonthlyLineChart
+        <LineChart
           title={`Montant moyen octroyé et dépensé ${zone.label_in}`}
           unit="euro"
           width={533}
@@ -162,7 +177,9 @@ export function PracticesSection(props: Props) {
         </ZoneCard>
         <ZoneCard
           id="exp"
-          title="Montant moyen octroyé et dépensé par mois, pour les jeunes dont le crédit a expiré"
+          title={`Montant moyen octroyé et dépensé par ${
+            amountsByQuarter ? 'trimestre' : 'mois'
+          }, pour les jeunes dont le crédit a expiré`}
           glossaryAnchor="cohorte"
           zones={zones}>
           {amounts}

@@ -16,20 +16,17 @@ type GenericBlock = {
   series?: Series[]
 } & Record<string, unknown>
 
-// Miroir de x-unit (portraits.schema.json) tant que le site n'a pas sa copie du schéma.
+// Miroir des x-unit de observatory.schema.json : share_* en %, montants en euros.
 function fieldUnit(field: string): Unit {
   if (field.startsWith('share_')) return 'percent'
   if (field.includes('amount')) return 'euro'
   return 'count'
 }
 
-const PERCENT_SERIES_BLOCKS: (keyof Blocks)[] = [
-  'beneficiary_coverage',
-  'institution_activity',
-]
-
-function seriesUnit(block: keyof Blocks, code: string): Unit {
-  return PERCENT_SERIES_BLOCKS.includes(block) ? 'percent' : fieldUnit(code)
+const SERIES_UNITS: Partial<Record<keyof Blocks, Unit>> = {
+  beneficiary_coverage: 'percent',
+  diversity_amount: 'euro',
+  institution_activity: 'percent',
 }
 
 function statusOf(
@@ -68,7 +65,7 @@ export function readLastValue(
   return {
     value,
     status: statusOf(block, seriesCode, value),
-    unit: seriesUnit(blockName, seriesCode),
+    unit: SERIES_UNITS[blockName] ?? 'count',
   }
 }
 
@@ -83,6 +80,7 @@ export function readKeyFigure(
 const INTEGER = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const DECIMAL = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 const NARROW_NBSP = '\u202f' // espace fine insécable
+const NBSP = '\u00a0' // « 4ᵉ trimestre » ne se coupe pas après l'ordinal
 
 // Forme courte des tuiles et chiffres clés : 2,5 M · 75 k · 26 902 · 79 % · 291 € · 66,1 M€
 // thousandsThreshold : à partir de quelle valeur on écrit « k » (le centre d'un anneau abrège dès 10 000).
@@ -142,10 +140,20 @@ const MONTHS = [
   'décembre',
 ]
 
+// Les montants à l'expiration sont livrés par trimestre (« 2026-Q4 »), le reste par mois.
+export const isQuarter = (period: string) => /^\d{4}-Q[1-4]$/.test(period)
+
 // « 2026-01 » → « janv. 26 » (axe) ou « janvier 2026 » (tableau)
-export function monthLabel(month: string, shape: 'short' | 'long'): string {
-  const [year = '', monthNumber = '1'] = month.split('-')
-  const index = Number(monthNumber) - 1
+// « 2026-Q4 » → « T4 26 » (axe) ou « 4ᵉ trimestre 2026 » (tableau)
+export function periodLabel(period: string, shape: 'short' | 'long'): string {
+  const [year = '', part = '1'] = period.split('-')
+  if (isQuarter(period)) {
+    const quarter = Number(part.slice(1))
+    return shape === 'short'
+      ? `T${quarter} ${year.slice(2)}`
+      : `${quarter}${quarter === 1 ? 'ᵉʳ' : 'ᵉ'}${NBSP}trimestre ${year}`
+  }
+  const index = Number(part) - 1
   return shape === 'short'
     ? `${SHORT_MONTHS[index]} ${year.slice(2)}`
     : `${MONTHS[index]} ${year}`

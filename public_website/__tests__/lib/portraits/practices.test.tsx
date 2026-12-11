@@ -7,7 +7,7 @@ import type { Blocks, Code } from '@/lib/portraits/contract'
 import { portraitProps } from '@/lib/portraits/source'
 import { BarChart } from '@/ui/components/portraits/BarChart'
 import { Gauge } from '@/ui/components/portraits/Gauge'
-import { MonthlyLineChart } from '@/ui/components/portraits/MonthlyLineChart'
+import { LineChart } from '@/ui/components/portraits/LineChart'
 import { PracticesSection } from '@/ui/components/portraits/PracticesSection'
 
 const NARROW_NBSP = ' ' // espace fine des nombres
@@ -69,10 +69,10 @@ describe('BarChart in percent', () => {
   })
 })
 
-describe('MonthlyLineChart in a half card', () => {
+describe('LineChart in a half card', () => {
   it('draws at the requested width', () => {
     const { container } = render(
-      <MonthlyLineChart
+      <LineChart
         title="Montant moyen"
         unit="euro"
         width={533}
@@ -107,7 +107,7 @@ describe('PracticesSection', () => {
       'Répartition des réservations par catégorieEn nombre de réservations, depuis 2022',
       'Parcours des jeunes à la fin du pass',
       'Catégories réservées par les jeunes dont le crédit a expiré',
-      'Montant moyen octroyé et dépensé par mois, pour les jeunes dont le crédit a expiré',
+      'Montant moyen octroyé et dépensé par trimestre, pour les jeunes dont le crédit a expiré',
     ])
 
     const categories = visiblePanel(/Répartition des réservations/)
@@ -125,13 +125,13 @@ describe('PracticesSection', () => {
     expect(within(diversity).getAllByRole('listitem')).toHaveLength(6)
 
     const amounts = visiblePanel(/Montant moyen/)
-    expect(within(amounts).getByText('295 €', { selector: 'p' })).toBeTruthy()
+    expect(within(amounts).getByText('286 €', { selector: 'p' })).toBeTruthy()
     expect(
-      within(amounts).getByText('dépensés en moyenne sur 337 € octroyés')
+      within(amounts).getByText('dépensés en moyenne sur 332 € octroyés')
     ).toBeTruthy()
     expect(
       within(amounts).getByText(
-        'Jeunes dont le crédit a expiré en décembre 2026'
+        'Jeunes dont le crédit a expiré au 4ᵉ trimestre 2026'
       )
     ).toBeTruthy()
     const table = within(amounts).getByRole('table', {
@@ -141,7 +141,7 @@ describe('PracticesSection', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((th) => th.textContent)
-    ).toEqual(['Mois', 'Octroyé', 'Dépensé'])
+    ).toEqual(['Trimestre', 'Octroyé', 'Dépensé'])
   })
 
   it('explains masked blocks', async () => {
@@ -151,8 +151,8 @@ describe('PracticesSection', () => {
       ...blocks,
       R84: {
         ...region,
-        booking_beneficiary: {
-          ...region.booking_beneficiary,
+        beneficiary_booking: {
+          ...region.beneficiary_booking,
           secret_status: 'secret',
         },
         diversity_amount: {

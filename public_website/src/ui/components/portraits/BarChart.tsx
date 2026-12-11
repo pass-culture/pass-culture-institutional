@@ -2,11 +2,14 @@ import React from 'react'
 import styled, { css } from 'styled-components'
 
 import { ValueOrNc } from './ValueOrNc'
-import type { BreakdownRow } from '@/lib/portraits/contract'
+import type { CountBreakdownRow, Value } from '@/lib/portraits/contract'
 import { formatFull } from '@/lib/portraits/values'
 
+// Les types de lieu n'ont pas de part : seul field='value' a un sens pour eux.
+type BarRow = CountBreakdownRow & { share?: Value }
+
 type Props = {
-  rows: BreakdownRow[]
+  rows: BarRow[]
   field?: 'value' | 'share' // valeur affichée au bout de la barre et longueur
   scale?: 'max' | 100 // ce que vaut une barre pleine : la plus grande valeur, ou 100 %
   unit?: string // si donné, le nombre s'écrit sous le libellé : « 3 721 réservations »
@@ -32,7 +35,7 @@ export function BarChart(props: Props) {
   return (
     <List $shares={variant === 'shares'} $gridRows={gridRows}>
       {rows.map((row) => {
-        const value = row[field]
+        const value = row[field] ?? null
         return (
           <Row key={row.code}>
             <Label>

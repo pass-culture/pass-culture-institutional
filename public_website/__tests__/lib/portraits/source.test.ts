@@ -5,7 +5,7 @@ import { introSentence } from '@/lib/portraits/texts'
 import {
   formatFull,
   formatShort,
-  monthLabel,
+  periodLabel,
   readField,
   readKeyFigure,
 } from '@/lib/portraits/values'
@@ -56,12 +56,12 @@ describe('reading values', () => {
     expect(
       readField(rhone, 'student_coverage', 'share_engaged_students').status
     ).toBe('not_available')
-    expect(readField(rhone, 'booking_venue', 'total_bookings').status).toBe(
-      'secret'
-    )
-    expect(readField(rhone, 'booking_venue', 'total_revenue_amount').unit).toBe(
-      'euro'
-    )
+    expect(
+      readField(rhone, 'cultural_partner_booking', 'total_bookings').status
+    ).toBe('secret')
+    expect(
+      readField(rhone, 'cultural_partner_booking', 'total_revenue_amount').unit
+    ).toBe('euro')
   })
 })
 
@@ -86,9 +86,12 @@ describe('formatting', () => {
     expect(formatFull(75_045, 'count')).toBe(`75${NARROW_NBSP}045`)
   })
 
-  it('names the months', () => {
-    expect(monthLabel('2026-01', 'short')).toBe('janv. 26')
-    expect(monthLabel('2025-09', 'long')).toBe('septembre 2025')
+  it('names the months and quarters', () => {
+    expect(periodLabel('2026-01', 'short')).toBe('janv. 26')
+    expect(periodLabel('2025-09', 'long')).toBe('septembre 2025')
+    expect(periodLabel('2026-Q4', 'short')).toBe('T4 26')
+    expect(periodLabel('2026-Q4', 'long')).toBe('4ᵉ\u00a0trimestre 2026')
+    expect(periodLabel('2025-Q1', 'long')).toBe('1ᵉʳ\u00a0trimestre 2025')
   })
 })
 

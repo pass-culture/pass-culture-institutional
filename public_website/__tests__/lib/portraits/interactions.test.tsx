@@ -6,7 +6,7 @@ import { homeProps, portraitProps } from '@/lib/portraits/source'
 import { Breadcrumb } from '@/ui/components/portraits/Breadcrumb'
 import { DonutChart } from '@/ui/components/portraits/DonutChart'
 import { KeyFigures } from '@/ui/components/portraits/KeyFigures'
-import { MonthlyLineChart } from '@/ui/components/portraits/MonthlyLineChart'
+import { LineChart } from '@/ui/components/portraits/LineChart'
 
 const NARROW_NBSP = ' '
 
@@ -16,7 +16,7 @@ const tooltips = (container: HTMLElement) =>
     container.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')
   ).filter((span) => span.style.left !== '')
 
-describe('MonthlyLineChart tooltips', () => {
+describe('LineChart tooltips', () => {
   afterEach(() => vi.restoreAllMocks())
 
   // Zone sensible de 1 104 unités à partir de x = 30 : clientX + 30 donne l'abscisse du dessin.
@@ -32,7 +32,7 @@ describe('MonthlyLineChart tooltips', () => {
 
   it('shows each series at the hovered month, the highest above', () => {
     const { container } = render(
-      <MonthlyLineChart
+      <LineChart
         title="Taux de couverture"
         unit="percent"
         series={[
@@ -75,7 +75,7 @@ describe('MonthlyLineChart tooltips', () => {
 
   it('names the month of a single series and keeps the bubble inside at the edges', () => {
     const { container } = render(
-      <MonthlyLineChart
+      <LineChart
         title="Part d’établissements ayant réservé"
         unit="percent"
         series={[

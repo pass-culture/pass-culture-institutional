@@ -52,7 +52,7 @@ const dimensions = (viewBox: string) => {
 
 type FranceMapProps = {
   map: FranceShapes
-  territories: Territory[] // enfants de la France présents dans territoires.json
+  territories: Territory[] // enfants de la France présents dans territories.json
 }
 
 /**
@@ -111,7 +111,7 @@ export function FranceMap(props: FranceMapProps) {
 
 type RegionMapProps = {
   map: MapShape
-  territories: Territory[] // départements de la région présents dans territoires.json
+  territories: Territory[] // départements de la région présents dans territories.json
   current: Code | null // sur une fiche département : le département affiché
 }
 

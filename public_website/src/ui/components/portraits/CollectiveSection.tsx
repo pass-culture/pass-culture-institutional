@@ -2,7 +2,7 @@ import React from 'react'
 import styled, { css } from 'styled-components'
 
 import { BarChart } from './BarChart'
-import { MonthlyLineChart } from './MonthlyLineChart'
+import { LineChart } from './LineChart'
 import { StatTiles } from './StatTiles'
 import {
   Eyebrow,
@@ -76,7 +76,7 @@ export function CollectiveSection(props: Props) {
     if (block.secret_status) return <p>{TOOLTIPS[block.secret_status]}</p>
     const years = [...block.series].sort((a, b) => a.code.localeCompare(b.code))
     return (
-      <MonthlyLineChart
+      <LineChart
         title={`Part d’établissements ayant réservé ${zone.label_in}`}
         unit="percent"
         fromZero
@@ -99,7 +99,7 @@ export function CollectiveSection(props: Props) {
     1,
     ...zones.flatMap((zone) =>
       breakdownBlocks.map(
-        (name) => blocks[zone.code]?.[name]?.breakdown.length ?? 0
+        (name) => blocks[zone.code]?.[name]?.breakdown?.length ?? 0
       )
     )
   )

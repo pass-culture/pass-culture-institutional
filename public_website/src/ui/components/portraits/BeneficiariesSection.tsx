@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { MonthlyLineChart } from './MonthlyLineChart'
+import { LineChart } from './LineChart'
 import { StatTiles } from './StatTiles'
 import {
   Eyebrow,
@@ -50,7 +50,7 @@ export function BeneficiariesSection(props: Props) {
     if (!block) return null
     if (block.secret_status) return <p>{TOOLTIPS[block.secret_status]}</p>
     return (
-      <MonthlyLineChart
+      <LineChart
         title={`Taux de couverture ${zone.label_in}`}
         unit="percent"
         series={block.series.map((line) => ({

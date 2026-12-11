@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '../../index'
 import { portraitProps } from '@/lib/portraits/source'
 import { KeyFigures } from '@/ui/components/portraits/KeyFigures'
-import { MonthlyLineChart } from '@/ui/components/portraits/MonthlyLineChart'
+import { LineChart } from '@/ui/components/portraits/LineChart'
 import { PortraitHeader } from '@/ui/components/portraits/PortraitHeader'
 
 afterEach(() => {
@@ -80,10 +80,10 @@ describe('KeyFigures', () => {
   })
 })
 
-describe('MonthlyLineChart', () => {
+describe('LineChart', () => {
   it('redraws at the page width for print, then at the screen width', () => {
     const { container } = render(
-      <MonthlyLineChart
+      <LineChart
         title="Taux de couverture"
         unit="percent"
         series={[

@@ -34,14 +34,14 @@ export function PartnersSection(props: Props) {
   const schemes = (zone: Territory) => {
     const b = blocks[zone.code]
     if (!b) return null
-    const block = b.cultural_partner
+    const block = b.cultural_partner_activity
     if (block.secret_status) return <p>{TOOLTIPS[block.secret_status]}</p>
     return (
       <DonutChart
         center={{
           data: readField(
             b,
-            'cultural_partner',
+            'cultural_partner_activity',
             'total_active_partners_global'
           ),
           label: 'partenaires actifs',
@@ -56,7 +56,7 @@ export function PartnersSection(props: Props) {
   }
 
   const types = (zone: Territory) => {
-    const block = blocks[zone.code]?.cultural_partner_by_type
+    const block = blocks[zone.code]?.cultural_partner_activity_by_type
     if (!block) return null
     if (block.secret_status) return <p>{TOOLTIPS[block.secret_status]}</p>
     return <BarChart rows={block.breakdown} />
@@ -67,7 +67,7 @@ export function PartnersSection(props: Props) {
     const b = blocks[zone.code]
     if (!b) return null
     const tile = (field: string, label: string) => ({
-      data: readField(b, 'booking_venue', field),
+      data: readField(b, 'cultural_partner_booking', field),
       label,
     })
     return (

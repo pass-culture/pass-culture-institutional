@@ -60,6 +60,7 @@ describe('headerMap', () => {
       label_in: 'en Guadeloupe',
       parent: 'FR',
       children: [],
+      insee_code: '01',
     }
 
     expect(headerMap(guadeloupe, [guadeloupe])).toBeNull()

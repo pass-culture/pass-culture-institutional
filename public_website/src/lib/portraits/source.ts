@@ -56,7 +56,7 @@ export async function homeProps(): Promise<PortraitsHomeProps> {
   const all = await loadTerritories()
   const france = all.find((t) => t.level === 'country')
   if (!france)
-    throw new Error('[Portraits] France is missing from territoires.json')
+    throw new Error('[Portraits] France is missing from territories.json')
 
   const [manifest, file] = await Promise.all([
     readManifest(),

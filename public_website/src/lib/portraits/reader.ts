@@ -28,11 +28,11 @@ function checkVersion(file: string, version: unknown) {
   }
 }
 
-// Contrôle minimal en attendant que le site reçoive sa copie de portraits.schema.json.
+// Contrôle minimal : le job de la data valide déjà chaque fichier contre observatory.schema.json.
 export async function readTerritories(): Promise<Territory[]> {
-  const territories = await readJson('territoires.json')
+  const territories = await readJson('territories.json')
   if (!Array.isArray(territories) || territories.length === 0) {
-    throw new Error('[Portraits] territoires.json must be a non-empty list')
+    throw new Error('[Portraits] territories.json must be a non-empty list')
   }
   return territories as Territory[]
 }

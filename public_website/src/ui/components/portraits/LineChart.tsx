@@ -7,7 +7,8 @@ import type { Point } from '@/lib/portraits/contract'
 import {
   formatFull,
   formatShort,
-  monthLabel,
+  isQuarter,
+  periodLabel,
   type Unit,
 } from '@/lib/portraits/values'
 
@@ -29,7 +30,7 @@ type Props = {
   fromZero?: boolean
 }
 
-// Courbe mensuelle en SVG fait main : lisible sans JS, sans dépendance.
+// Courbe par mois ou par trimestre, en SVG fait main : lisible sans JS, sans dépendance.
 // Le tableau caché donne les mêmes valeurs aux lecteurs d'écran.
 const FULL_WIDTH = 1126
 const HEIGHT = 240
@@ -38,17 +39,17 @@ const RIGHT = 12
 const TOP = 10
 const BOTTOM = 216
 const MAX_LABELS = 7
-const LABEL_SPACE = 64 // un mois (« sept. 25 ») et l'espace qui le sépare du suivant
+const LABEL_SPACE = 64 // une période (« sept. 25 ») et l'espace qui la sépare de la suivante
 
 // Largeur d'une courbe sur une page A4, si le navigateur ne laisse pas mesurer la page imprimée.
 const PRINT_WIDTH = 660
 
-// Survol : la zone sensible déborde un peu du tracé pour attraper le premier et le dernier mois.
+// Survol : la zone sensible déborde un peu du tracé pour attraper la première et la dernière période.
 const HOVER_MARGIN = 20
 const TOOLTIP_EASING = 'cubic-bezier(.22,.61,.36,1)'
 
-// Mois survolé (null hors du dessin), dernier mois survolé pour que la bulle
-// s'efface sur place, et apparition : la bulle ne glisse qu'entre deux mois.
+// Période survolée (null hors du dessin), dernière période survolée pour que la bulle
+// s'efface sur place, et apparition : la bulle ne glisse qu'entre deux périodes.
 type Hover = { index: number | null; last: number; entering: boolean }
 
 // Une unité du dessin vaut un pixel : les graduations gardent leurs 11 px en
@@ -113,7 +114,7 @@ function axisScale(values: number[], unit: Unit, fromZero: boolean) {
   return { min: 0, max: Math.ceil(highest / step) * step, step }
 }
 
-export function MonthlyLineChart(props: Props) {
+export function LineChart(props: Props) {
   const { title, series, unit, fromZero = false } = props
   const [drawingRef, width] = useMeasuredWidth(props.width ?? FULL_WIDTH)
   const [hover, setHover] = useState<Hover>({
@@ -121,13 +122,13 @@ export function MonthlyLineChart(props: Props) {
     last: 0,
     entering: false,
   })
-  const months = Array.from(
+  const periods = Array.from(
     new Set(series.flatMap((s) => s.points.map(([m]) => m)))
   ).sort()
   const values = series.flatMap((s) =>
     s.points.flatMap(([, v]) => (v === null ? [] : [v]))
   )
-  if (months.length === 0 || values.length === 0) {
+  if (periods.length === 0 || values.length === 0) {
     return <p>Donnée non disponible pour ce territoire</p>
   }
 
@@ -137,19 +138,19 @@ export function MonthlyLineChart(props: Props) {
     (_, i) => min + i * step
   )
   const x = (index: number) =>
-    months.length === 1
+    periods.length === 1
       ? (LEFT + width - RIGHT) / 2
-      : LEFT + (index * (width - LEFT - RIGHT)) / (months.length - 1)
+      : LEFT + (index * (width - LEFT - RIGHT)) / (periods.length - 1)
   const y = (value: number) =>
     BOTTOM - ((value - min) / (max - min)) * (BOTTOM - TOP)
   const labelCount = Math.min(
     MAX_LABELS,
     Math.max(2, Math.floor((width - LEFT - RIGHT) / LABEL_SPACE))
   )
-  const labelEvery = Math.ceil(months.length / labelCount)
+  const labelEvery = Math.ceil(periods.length / labelCount)
 
   const positioned = (line: PlottedSeries) =>
-    line.points.map(([m, v]) => ({ m, v, i: months.indexOf(m) }))
+    line.points.map(([m, v]) => ({ m, v, i: periods.indexOf(m) }))
 
   const hoverLeft = LEFT - HOVER_MARGIN
   const hoverWidth = width - LEFT - RIGHT + 2 * HOVER_MARGIN
@@ -159,7 +160,7 @@ export function MonthlyLineChart(props: Props) {
     const pointed =
       hoverLeft + ((event.clientX - box.left) / box.width) * hoverWidth
     let nearest = 0
-    months.forEach((_, index) => {
+    periods.forEach((_, index) => {
       if (Math.abs(x(index) - pointed) < Math.abs(x(nearest) - pointed))
         nearest = index
     })
@@ -172,20 +173,20 @@ export function MonthlyLineChart(props: Props) {
   const onPointerLeave = () =>
     setHover((current) => ({ ...current, index: null, entering: false }))
 
-  // Une bulle par courbe au mois survolé : la plus haute au-dessus de son point,
+  // Une bulle par courbe à la période survolée : la plus haute au-dessus de son point,
   // les autres dessous ; aux extrémités, la bulle s'aligne sur le bord du dessin.
-  const shown = Math.min(hover.last, months.length - 1)
-  const shownMonth = months[shown] ?? ''
+  const shown = Math.min(hover.last, periods.length - 1)
+  const shownPeriod = periods[shown] ?? ''
   const markers = series
     .flatMap((line) => {
-      const value = line.points.find(([m]) => m === shownMonth)?.[1]
+      const value = line.points.find(([m]) => m === shownPeriod)?.[1]
       return value == null ? [] : [{ line, value, top: y(value) }]
     })
     .sort((a, b) => a.top - b.top)
   const horizontal =
     shown === 0
       ? '-14px'
-      : shown === months.length - 1
+      : shown === periods.length - 1
         ? 'calc(-100% + 14px)'
         : '-50%'
   const visible = hover.index !== null
@@ -241,15 +242,15 @@ export function MonthlyLineChart(props: Props) {
               </AxisLabel>
             </g>
           ))}
-          {months.map((m, index) =>
+          {periods.map((m, index) =>
             index % labelEvery === 0 ? (
               <AxisLabel
                 key={m}
                 x={x(index)}
                 y={HEIGHT - 5}
-                // Sur le dernier mois, l'étiquette centrée dépasserait du dessin.
-                textAnchor={index === months.length - 1 ? 'end' : 'middle'}>
-                {monthLabel(m, 'short')}
+                // Sur la dernière période, l'étiquette centrée dépasserait du dessin.
+                textAnchor={index === periods.length - 1 ? 'end' : 'middle'}>
+                {periodLabel(m, 'short')}
               </AxisLabel>
             ) : null
           )}
@@ -338,7 +339,7 @@ export function MonthlyLineChart(props: Props) {
             }}>
             <span>
               {series.length === 1
-                ? `${line.label} · ${monthLabel(shownMonth, 'short')}`
+                ? `${line.label} · ${periodLabel(shownPeriod, 'short')}`
                 : line.label}
             </span>
             <span>{formatShort(value, unit)}</span>
@@ -350,7 +351,9 @@ export function MonthlyLineChart(props: Props) {
           <caption>{title}</caption>
           <thead>
             <tr>
-              <th scope="col">Mois</th>
+              <th scope="col">
+                {isQuarter(periods[0] ?? '') ? 'Trimestre' : 'Mois'}
+              </th>
               {series.map((line) => (
                 <th scope="col" key={line.code}>
                   {line.label}
@@ -359,9 +362,9 @@ export function MonthlyLineChart(props: Props) {
             </tr>
           </thead>
           <tbody>
-            {months.map((m) => (
+            {periods.map((m) => (
               <tr key={m}>
-                <th scope="row">{monthLabel(m, 'long')}</th>
+                <th scope="row">{periodLabel(m, 'long')}</th>
                 {series.map((line) => {
                   const value = line.points.find(([pm]) => pm === m)?.[1]
                   return (

@@ -17,7 +17,7 @@
       "label": "bénéficiaires actuels"
     },
     {
-      "block": "cultural_partner",
+      "block": "cultural_partner_activity",
       "field": "total_active_partners_global",
       "label": "partenaires actifs"
     },
@@ -28,7 +28,7 @@
     },
     {
       "block": "diversity_amount",
-      "series": "avg_actual_amount_spent_at_expiration",
+      "series": "spent",
       "field": "last_value",
       "label": "dépensés à l’expiration"
     },
@@ -51,7 +51,7 @@
       "label": "des jeunes de 18 ans inscrits"
     },
     {
-      "block": "cultural_partner",
+      "block": "cultural_partner_activity",
       "field": "total_active_partners_global",
       "label": "partenaires culturels actifs"
     }

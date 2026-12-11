@@ -7,7 +7,7 @@ import type { Blocks, Code } from '@/lib/portraits/contract'
 import { portraitProps } from '@/lib/portraits/source'
 import { BarChart } from '@/ui/components/portraits/BarChart'
 import { CollectiveSection } from '@/ui/components/portraits/CollectiveSection'
-import { MonthlyLineChart } from '@/ui/components/portraits/MonthlyLineChart'
+import { LineChart } from '@/ui/components/portraits/LineChart'
 
 const NARROW_NBSP = ' ' // espace fine des nombres
 
@@ -39,10 +39,10 @@ describe('BarChart in shares', () => {
   })
 })
 
-describe('MonthlyLineChart from zero', () => {
+describe('LineChart from zero', () => {
   it('ticks from 0 to 100 % in steps of 25', () => {
     const { container } = render(
-      <MonthlyLineChart
+      <LineChart
         title="Part d’établissements"
         unit="percent"
         fromZero
@@ -71,7 +71,7 @@ describe('MonthlyLineChart from zero', () => {
   })
 })
 
-describe('MonthlyLineChart at the card width', () => {
+describe('LineChart at the card width', () => {
   // jsdom ne mesure rien : on simule la largeur que verrait le navigateur.
   const simulateWidth = (width: number) =>
     vi.stubGlobal(
@@ -93,7 +93,7 @@ describe('MonthlyLineChart at the card width', () => {
   ])
   const draw = () =>
     render(
-      <MonthlyLineChart
+      <LineChart
         title="Part d’établissements"
         unit="percent"
         series={[
@@ -140,7 +140,32 @@ describe('MonthlyLineChart at the card width', () => {
 describe('CollectiveSection', () => {
   it('shows institutions, one line per school year and the breakdowns', async () => {
     const { zones, blocks } = await portraitProps('auvergne-rhone-alpes')
-    render(<CollectiveSection zones={zones} blocks={blocks} />)
+    // La data ne livre que l'année en cours : on ajoute la précédente, après elle.
+    const region = blocks['R84']!
+    const activity = region.institution_activity
+    if (activity.secret_status) throw new Error('institution_activity expected')
+    const withPreviousYear: Record<Code, Blocks> = {
+      ...blocks,
+      R84: {
+        ...region,
+        institution_activity: {
+          ...activity,
+          series: [
+            ...activity.series,
+            {
+              code: '2025-2026',
+              label: '2025-2026',
+              last_value: 80,
+              points: [
+                ['2025-09', 54],
+                ['2025-10', 80],
+              ],
+            },
+          ],
+        },
+      },
+    }
+    render(<CollectiveSection zones={zones} blocks={withPreviousYear} />)
 
     expect(screen.getByText(/^Part collective/).textContent).toBe(
       'Part collective · année scolaire 2026-2027'
@@ -217,6 +242,28 @@ describe('CollectiveSection', () => {
     expect(visiblePanel(/par format/).textContent).toBe(
       'Valeur masquée (secret statistique)'
     )
+  })
+
+  // Sans ligne pour la page, la data livre le bloc seul, sans breakdown ni series.
+  it('explains blocks delivered without rows', async () => {
+    const { zones, blocks } = await portraitProps('rhone')
+    const empty: Record<Code, Blocks> = {
+      ...blocks,
+      D69: {
+        ...blocks['D69']!,
+        institution_activity: { secret_status: 'not_available' },
+        institution_booking_collective_by_domain: {
+          secret_status: 'not_available',
+        },
+      },
+    }
+    render(<CollectiveSection zones={zones} blocks={empty} />)
+
+    for (const title of [/Part d’établissements/, /domaine artistique/]) {
+      expect(visiblePanel(title).textContent).toBe(
+        'Donnée non disponible pour ce territoire'
+      )
+    }
   })
 
   it('has no accessibility violations', async () => {

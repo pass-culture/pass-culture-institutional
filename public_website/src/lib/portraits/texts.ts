@@ -29,7 +29,7 @@ export const KEY_FIGURE_EMOJIS: Record<string, [string, string, string]> = {
   total_actual_beneficiaries: ['📱', '🎟️', '✨'],
   total_active_partners_global: ['🏛️', '🎭', '📚'],
   share_3plus_category_booked_beneficiaries: ['🎨', '🎬', '🎶'],
-  avg_actual_amount_spent_at_expiration: ['💶', '🛍️', '📖'],
+  spent: ['💶', '🛍️', '📖'],
   share_engaged_institutions: ['🏫', '🎒', '✏️'],
 }
 
@@ -112,7 +112,7 @@ export function introSentence(
   )
   const partners = fullValue(
     blocks,
-    'cultural_partner',
+    'cultural_partner_activity',
     'total_active_partners_global'
   )
   const figures =
