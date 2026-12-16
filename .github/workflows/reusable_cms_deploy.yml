@@ -38,6 +38,8 @@ on:
         required: true
         description: "Private key for the Github application used to clone other repos"
 
+permissions: {}
+
 jobs:
   deploy-cms:
     permissions:

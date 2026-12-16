@@ -6,8 +6,12 @@ on:
       - main
     tags: "**"
 
+permissions: {}
+
 jobs:
   run_public_website_tests:
+    permissions:
+      contents: read
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -31,6 +35,8 @@ jobs:
         run: cd public_website && yarn test
         
   run_content_management_system_tests:
+    permissions:
+      contents: read
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2

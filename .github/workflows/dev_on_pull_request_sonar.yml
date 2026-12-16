@@ -9,6 +9,8 @@ on:
       - synchronize
       - reopened
 
+permissions: {}
+
 jobs:
   sonarcloud:
     name: SonarCloud

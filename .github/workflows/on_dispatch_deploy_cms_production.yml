@@ -3,9 +3,7 @@ on:
 
 name: Deploy production CMS
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 jobs:
   build-image-cms:
@@ -65,6 +63,9 @@ jobs:
         cosign_kms_key: ${{ vars.COSIGN_KMS_KEY }}
 
   deploy-cms-production:
+    permissions:
+      id-token: write # needed by the called workflow to authenticate to GCP
+      contents: read
     uses: ./.github/workflows/reusable_cms_deploy.yml
     needs:
       - build-image-cms
