@@ -1,14 +1,15 @@
 on:
   workflow_dispatch:
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 name: Deploy production public website
 
 jobs:
   deploy-public-site-production:
+    permissions:
+      id-token: write # needed by the called workflow to authenticate to GCP
+      contents: read
     uses: ./.github/workflows/reusable_public_site_deploy.yml
     with:
       environment: production
