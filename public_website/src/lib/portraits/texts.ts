@@ -36,11 +36,13 @@ export const KEY_FIGURE_EMOJIS: Record<string, [string, string, string]> = {
 export const BENEFICIARIES_DEFINITION =
   'Un bénéficiaire est un jeune qui a créé son compte et débloqué son crédit individuel. Son territoire est celui de l’adresse déclarée à l’inscription : certains jeunes indiquent le domicile de leurs parents plutôt que leur lieu d’études.'
 
+// La maquette v5 finit par « en France » ; la phrase sert aussi aux fiches régions et
+// départements, d'où « du même âge » seul, en attendant la réponse de la design.
+export const COVERAGE_DESCRIPTION =
+  'Part des jeunes inscrits sur le pass Culture parmi l’ensemble des jeunes du même âge.'
+
 export const PARTNERS_DEFINITION =
   'Les partenaires culturels sont les lieux inscrits sur le pass Culture. Un partenaire est actif s’il a au moins une offre réservable sur les 12 derniers mois, pour les jeunes (volet individuel), pour les établissements scolaires (volet collectif) ou pour les deux.'
-
-export const RECEIVED_BOOKINGS_NOTE =
-  'Certaines réservations viennent de jeunes ou d’établissements situés hors du territoire. Côté individuel, seules les réservations utilisées sont comptées.'
 
 export const PRACTICES_DEFINITION =
   'Ce que les jeunes réservent avec leur crédit, et ce qu’ils en ont fait quand il arrive à expiration : combien ils ont dépensé et dans combien de domaines culturels différents.'

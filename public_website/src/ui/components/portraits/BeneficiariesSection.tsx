@@ -10,7 +10,11 @@ import {
 } from './styles'
 import { ZoneCard } from './ZoneCard'
 import type { Blocks, Code, Territory } from '@/lib/portraits/contract'
-import { BENEFICIARIES_DEFINITION, TOOLTIPS } from '@/lib/portraits/texts'
+import {
+  BENEFICIARIES_DEFINITION,
+  COVERAGE_DESCRIPTION,
+  TOOLTIPS,
+} from '@/lib/portraits/texts'
 import { readField } from '@/lib/portraits/values'
 
 type Props = { zones: Territory[]; blocks: Record<Code, Blocks> }
@@ -56,6 +60,7 @@ export function BeneficiariesSection(props: Props) {
         series={block.series.map((line) => ({
           ...line,
           color: COVERAGE_COLORS[line.code] ?? '#8456e1',
+          dashed: line.code === '18',
         }))}
       />
     )
@@ -80,6 +85,7 @@ export function BeneficiariesSection(props: Props) {
       <ZoneCard
         id="cov"
         title="Taux de couverture"
+        description={COVERAGE_DESCRIPTION}
         glossaryAnchor="couverture"
         zones={zones}>
         {coverage}

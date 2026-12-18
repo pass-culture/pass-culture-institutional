@@ -20,6 +20,78 @@ export const Container = styled.div`
   `}
 `
 
+const HERO_GAP = 5 // rem, entre le texte et la carte
+
+// En-tête avec carte (accueil, fiches) : enfants HeroText, HeroMap et HeroCrumbs.
+// Côte à côte, les deux colonnes partent de leur base (rem) et se partagent le reste
+// de la ligne, comme deux éléments flex ; plus étroit, la carte passe sous le texte.
+// Le fil d'Ariane se place sous le texte quand le Container a sa pleine largeur
+// (77rem), le groupe texte et fil centré face à la carte ; sinon, il suit la carte.
+// Sans carte (mapBasis null), le texte prend toute la ligne, le fil dessous.
+export const heroGrid = (textBasis: number, mapBasis: number | null) => {
+  const bases = textBasis + (mapBasis ?? 0) + HERO_GAP
+  return css`
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: ${mapBasis === null
+      ? `'text' 'crumbs'`
+      : `'text' 'map' 'crumbs'`};
+    align-items: center;
+    gap: 3rem ${HERO_GAP}rem;
+    padding-top: 2.5rem;
+
+    ${mapBasis !== null &&
+    css`
+      @media screen and (width >= ${bases + 4}rem) {
+        grid-template-columns:
+          calc(${textBasis}rem + (100% - ${bases}rem) / 2)
+          minmax(0, 1fr);
+        grid-template-areas: 'text map' 'crumbs crumbs';
+      }
+
+      @media screen and (width >= 77rem) {
+        grid-template-rows: 1fr auto auto 1fr;
+        grid-template-areas: '. map' 'text map' 'crumbs map' '. map';
+      }
+    `}
+
+    @media screen and (width >= 77rem) {
+      row-gap: 0;
+    }
+
+    @media print {
+      gap: 1.5rem;
+      padding-top: 0;
+    }
+  `
+}
+
+export const HeroText = styled.div`
+  display: flex;
+  grid-area: text;
+  flex-direction: column;
+  align-items: flex-start;
+`
+
+export const HeroMap = styled.div`
+  grid-area: map;
+  min-width: 0;
+`
+
+// 4rem au-dessus du fil : le reste vient de l'écart entre les lignes de la grille.
+export const HeroCrumbs = styled.div`
+  grid-area: crumbs;
+  margin-top: 1rem;
+
+  @media screen and (width >= 77rem) {
+    margin-top: 4rem;
+  }
+
+  @media print {
+    display: none;
+  }
+`
+
 // Impression (bouton « Télécharger en PDF ») : ce qui ne sert qu'à l'écran disparaît,
 // ce qui ne sert qu'au papier n'apparaît qu'à l'impression. Les media queries mobiles
 // sont réservées à l'écran : une page A4 (704 px) est plus étroite que le seuil mobile,
@@ -96,17 +168,6 @@ export const SectionDefinition = styled.p`
 
 export const DIVIDER = '#E3DFEE'
 
-// Note sous le contenu d'une carte, séparée par un filet.
-export const CardNote = styled.p`
-  ${({ theme }) => css`
-    padding-top: 1rem;
-    border-top: 1px solid ${DIVIDER};
-    font-size: 0.9375rem;
-    line-height: 1.625rem;
-    font-weight: ${theme.fonts.weights.medium};
-  `}
-`
-
 export const visuallyHidden = css`
   position: absolute;
   width: 1px;
@@ -132,7 +193,7 @@ export const ChartTooltip = styled.span`
     border-radius: 2rem;
     background: ${theme.colors.white};
     box-shadow: 0 2px 8px rgba(50, 0, 150, 0.18);
-    font-size: 0.6875rem;
+    font-size: ${theme.fonts.sizes['2xs']};
     line-height: 1.3;
     font-weight: ${theme.fonts.weights.bold};
     color: ${theme.colors.secondary};
@@ -141,7 +202,6 @@ export const ChartTooltip = styled.span`
     ${screenOnly}
 
     span:first-child {
-      font-weight: ${theme.fonts.weights.semiBold};
       color: ${theme.colors.black};
     }
   `}

@@ -71,6 +71,105 @@ describe('LineChart from zero', () => {
   })
 })
 
+describe('LineChart by school year', () => {
+  it('lays each school year over September to August', () => {
+    const { container } = render(
+      <LineChart
+        title="Part d’établissements"
+        unit="percent"
+        fromZero
+        schoolYear
+        series={[
+          {
+            code: '2025-2026',
+            label: '2025-2026',
+            color: '#eb0055',
+            points: Array.from({ length: 12 }, (_, i): [string, number] => {
+              const month = ((i + 8) % 12) + 1
+              const year = month >= 9 ? 2025 : 2026
+              return [`${year}-${String(month).padStart(2, '0')}`, 40 + i * 4]
+            }),
+          },
+          {
+            code: '2026-2027',
+            label: '2026-2027',
+            color: '#320096',
+            points: [
+              ['2026-09', 45],
+              ['2026-10', 60],
+              ['2026-11', 66],
+            ],
+          },
+        ]}
+      />
+    )
+
+    // Les deux courbes partent du même point de l'axe : septembre.
+    const starts = Array.from(container.querySelectorAll('path')).map(
+      (p) => p.getAttribute('d')?.split(',')[0]
+    )
+    expect(starts).toEqual(['M50.0', 'M50.0'])
+    const months = Array.from(container.querySelectorAll('text[y="235"]'))
+    expect(months[0]?.textContent).toBe('sept.')
+
+    const rows = screen.getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(12)
+    expect(
+      [rows[2], rows[3]].map((row) =>
+        within(row!)
+          .getAllByRole('cell')
+          .map((td) => td.textContent)
+      )
+    ).toEqual([
+      [`48${NARROW_NBSP}%`, `66${NARROW_NBSP}%`],
+      [`52${NARROW_NBSP}%`, 'n.c.'],
+    ])
+  })
+})
+
+describe('LineChart with a missing quarter', () => {
+  it('keeps its place on the axis and breaks the line there', () => {
+    const { container } = render(
+      <LineChart
+        title="Montant moyen"
+        unit="euro"
+        series={[
+          {
+            code: 'spent',
+            label: 'Dépensé',
+            color: '#eb0055',
+            points: [
+              ['2025-Q1', 250],
+              ['2025-Q2', 260],
+              ['2025-Q4', 270],
+              ['2026-Q2', 280],
+              ['2026-Q3', 290],
+            ],
+          },
+        ]}
+      />
+    )
+
+    const quarters = screen
+      .getAllByRole('rowheader')
+      .map((th) => th.textContent?.replace(/\s/g, ' '))
+    expect(quarters).toEqual([
+      '1ᵉʳ trimestre 2025',
+      '2ᵉ trimestre 2025',
+      '3ᵉ trimestre 2025',
+      '4ᵉ trimestre 2025',
+      '1ᵉʳ trimestre 2026',
+      '2ᵉ trimestre 2026',
+      '3ᵉ trimestre 2026',
+    ])
+    expect(screen.getAllByText('n.c.')).toHaveLength(2)
+    // Trois tronçons ; le 4ᵉ trimestre 2025, seul entre deux trous, a son rond.
+    const path = container.querySelector('path')?.getAttribute('d') ?? ''
+    expect(path.match(/M/g)).toHaveLength(3)
+    expect(container.querySelectorAll('circle[r="3"]')).toHaveLength(1)
+  })
+})
+
 describe('LineChart at the card width', () => {
   // jsdom ne mesure rien : on simule la largeur que verrait le navigateur.
   const simulateWidth = (width: number) =>
@@ -139,33 +238,9 @@ describe('LineChart at the card width', () => {
 
 describe('CollectiveSection', () => {
   it('shows institutions, one line per school year and the breakdowns', async () => {
+    // La data livre l'année scolaire en cours, puis la précédente complète.
     const { zones, blocks } = await portraitProps('auvergne-rhone-alpes')
-    // La data ne livre que l'année en cours : on ajoute la précédente, après elle.
-    const region = blocks['R84']!
-    const activity = region.institution_activity
-    if (activity.secret_status) throw new Error('institution_activity expected')
-    const withPreviousYear: Record<Code, Blocks> = {
-      ...blocks,
-      R84: {
-        ...region,
-        institution_activity: {
-          ...activity,
-          series: [
-            ...activity.series,
-            {
-              code: '2025-2026',
-              label: '2025-2026',
-              last_value: 80,
-              points: [
-                ['2025-09', 54],
-                ['2025-10', 80],
-              ],
-            },
-          ],
-        },
-      },
-    }
-    render(<CollectiveSection zones={zones} blocks={withPreviousYear} />)
+    render(<CollectiveSection zones={zones} blocks={blocks} />)
 
     expect(screen.getByText(/^Part collective/).textContent).toBe(
       'Part collective · année scolaire 2026-2027'
@@ -201,6 +276,13 @@ describe('CollectiveSection', () => {
         .getAllByRole('columnheader')
         .map((th) => th.textContent)
     ).toEqual(['Mois', '2025-2026', '2026-2027'])
+    // Les deux années se superposent, de septembre à août.
+    const months = within(table).getAllByRole('rowheader')
+    expect(months).toHaveLength(12)
+    expect([months[0], months[11]].map((th) => th?.textContent)).toEqual([
+      'septembre',
+      'août',
+    ])
 
     const domains = visiblePanel(/domaine artistique/)
     expect(within(domains).getAllByText(/réservations$/)).toHaveLength(5)

@@ -108,7 +108,7 @@ const Illustration = styled.div`
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 10.625rem;
+    height: 6.875rem;
 
     h3 {
       font-size: 1.75rem;
@@ -129,16 +129,16 @@ const emoji = css`
 
 const TopEmoji = styled(OutlinedText)`
   ${emoji}
-  top: 0.5rem;
-  right: 0.5rem;
+  top: 0;
+  right: 1.5rem;
   font-size: 2.5rem;
   transform: rotate(10deg);
 `
 
 const BottomEmoji = styled(OutlinedText)`
   ${emoji}
-  bottom: 0.25rem;
-  left: 0;
+  bottom: 0;
+  left: 1.5rem;
   font-size: 2.25rem;
   transform: rotate(-10deg);
 `

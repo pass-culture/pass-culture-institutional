@@ -6,6 +6,7 @@ import {
   formatFull,
   formatShort,
   periodLabel,
+  periodRange,
   readField,
   readKeyFigure,
 } from '@/lib/portraits/values'
@@ -92,6 +93,22 @@ describe('formatting', () => {
     expect(periodLabel('2026-Q4', 'short')).toBe('T4 26')
     expect(periodLabel('2026-Q4', 'long')).toBe('4ᵉ\u00a0trimestre 2026')
     expect(periodLabel('2025-Q1', 'long')).toBe('1ᵉʳ\u00a0trimestre 2025')
+  })
+
+  it('fills the periods missing between the first and the last', () => {
+    expect(periodRange(['2026-02', '2025-11', '2026-01'])).toEqual([
+      '2025-11',
+      '2025-12',
+      '2026-01',
+      '2026-02',
+    ])
+    expect(periodRange(['2024-Q3', '2025-Q2', '2024-Q3'])).toEqual([
+      '2024-Q3',
+      '2024-Q4',
+      '2025-Q1',
+      '2025-Q2',
+    ])
+    expect(periodRange([])).toEqual([])
   })
 })
 

@@ -5,7 +5,6 @@ import { BarChart } from './BarChart'
 import { DonutChart } from './DonutChart'
 import { StatTiles } from './StatTiles'
 import {
-  CardNote,
   Eyebrow,
   PortraitSection,
   SectionDefinition,
@@ -13,11 +12,7 @@ import {
 } from './styles'
 import { ZoneCard } from './ZoneCard'
 import type { Blocks, Code, Territory } from '@/lib/portraits/contract'
-import {
-  PARTNERS_DEFINITION,
-  RECEIVED_BOOKINGS_NOTE,
-  TOOLTIPS,
-} from '@/lib/portraits/texts'
+import { PARTNERS_DEFINITION, TOOLTIPS } from '@/lib/portraits/texts'
 import { readField } from '@/lib/portraits/values'
 
 type Props = { zones: Territory[]; blocks: Record<Code, Blocks> }
@@ -25,7 +20,7 @@ type Props = { zones: Territory[]; blocks: Record<Code, Blocks> }
 const SCHEME_COLORS: Record<string, string> = {
   individual_only: '#320096',
   dual_part: '#eb0055',
-  collective_only: '#e1a605',
+  collective_only: '#2cbe6e',
 }
 
 export function PartnersSection(props: Props) {
@@ -71,17 +66,14 @@ export function PartnersSection(props: Props) {
       label,
     })
     return (
-      <Content>
-        <StatTiles
-          tiles={[
-            tile('total_bookings', 'réservations individuelles'),
-            tile('total_revenue_amount', 'montant individuel'),
-            tile('total_collective_bookings', 'réservations collectives'),
-            tile('total_collective_amount_spent', 'montant collectif'),
-          ]}
-        />
-        <CardNote>{RECEIVED_BOOKINGS_NOTE}</CardNote>
-      </Content>
+      <StatTiles
+        tiles={[
+          tile('total_bookings', 'réservations individuelles'),
+          tile('total_revenue_amount', 'montant individuel'),
+          tile('total_collective_bookings', 'réservations collectives'),
+          tile('total_collective_amount_spent', 'montant collectif'),
+        ]}
+      />
     )
   }
 
@@ -123,11 +115,5 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 32.5rem), 1fr));
   align-items: start;
-  gap: 1.5rem;
-`
-
-const Content = styled.div`
-  display: flex;
-  flex-direction: column;
   gap: 1.5rem;
 `

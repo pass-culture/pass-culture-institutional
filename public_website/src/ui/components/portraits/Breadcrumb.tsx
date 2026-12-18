@@ -2,14 +2,15 @@ import React from 'react'
 import Link from 'next/link'
 import styled, { css } from 'styled-components'
 
-import { Container, screenOnly } from './styles'
+import { screenOnly } from './styles'
 
 type Crumb = { label: string; href: string }
 
+// Placé par l'en-tête de la page, sous son texte d'introduction.
 export function Breadcrumb(props: { links: Crumb[]; current: string }) {
   const { links, current } = props
   return (
-    <Container as="nav" aria-label="Fil d’Ariane">
+    <nav aria-label="Fil d’Ariane">
       <List>
         {links.map((link) => (
           <React.Fragment key={link.href}>
@@ -36,7 +37,7 @@ export function Breadcrumb(props: { links: Crumb[]; current: string }) {
         ))}
         <Current aria-current="page">{current}</Current>
       </List>
-    </Container>
+    </nav>
   )
 }
 
@@ -46,7 +47,6 @@ const List = styled.ol`
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.625rem;
-    padding-top: 1.5rem;
     list-style: none;
     ${screenOnly}
     font-size: 0.8125rem;

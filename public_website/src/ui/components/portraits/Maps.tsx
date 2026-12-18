@@ -104,7 +104,7 @@ export function FranceMap(props: FranceMapProps) {
           )}
         </Overseas>
       )}
-      <Legend>Cliquez sur une région pour ouvrir sa fiche.</Legend>
+      <Legend>Sélectionnez une région pour consulter sa page.</Legend>
     </Root>
   )
 }
@@ -129,7 +129,7 @@ export function RegionMap(props: RegionMapProps) {
         listeners={listeners}
         current={current}
       />
-      <Legend>Cliquez sur un département pour ouvrir sa fiche.</Legend>
+      <Legend>Sélectionnez un département pour consulter sa page.</Legend>
     </Root>
   )
 }

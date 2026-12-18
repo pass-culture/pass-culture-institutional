@@ -138,7 +138,7 @@ describe('DonutChart tooltips', () => {
 })
 
 describe('KeyFigures', () => {
-  it('pages through six figures, three at a time', async () => {
+  it('moves six figures one at a time, three in view', async () => {
     const { territory, keyFigures, blocks } = await portraitProps('rhone')
     render(
       <KeyFigures
@@ -151,16 +151,26 @@ describe('KeyFigures', () => {
     const previous = screen.getByRole('button', { name: 'Chiffre précédent' })
     const next = screen.getByRole('button', { name: 'Chiffre suivant' })
     const list = document.getElementById(next.getAttribute('aria-controls')!)!
+    const shift = (count: number) =>
+      `translateX(calc(${count} * (((100% - 2 * 1.5rem) / 3) + 1.5rem)))`
     expect(previous.getAttribute('aria-disabled')).toBe('true')
-    expect(list.style.transform).toBe('translateX(calc(0 * (100% + 1.5rem)))')
+    expect(list.style.transform).toBe(shift(0))
 
     fireEvent.click(next)
-    expect(list.style.transform).toBe('translateX(calc(-1 * (100% + 1.5rem)))')
+    fireEvent.click(next)
+    expect(list.style.transform).toBe(shift(-2))
+    expect(next.getAttribute('aria-disabled')).toBe('false')
+
+    fireEvent.click(next)
+    expect(list.style.transform).toBe(shift(-3))
     expect(next.getAttribute('aria-disabled')).toBe('true')
 
     // Au bout, la flèche ne fait plus rien mais garde le focus.
     fireEvent.click(next)
-    expect(list.style.transform).toBe('translateX(calc(-1 * (100% + 1.5rem)))')
+    expect(list.style.transform).toBe(shift(-3))
+
+    fireEvent.click(previous)
+    expect(list.style.transform).toBe(shift(-2))
   })
 
   it('lays the three national figures out as a grid on the home page', async () => {

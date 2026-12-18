@@ -24,14 +24,16 @@ export default function PortraitsHome(props: PortraitsHomeProps) {
         <title>Portraits de territoires · Observatoire du pass Culture</title>
         <meta name="description" content={introduction} />
       </Head>
-      <Breadcrumb
-        links={[
-          { label: 'Accueil', href: '/' },
-          { label: 'Observatoire', href: '/observatoire' },
-        ]}
-        current="Portrait de territoire"
-      />
       <HomeHeader
+        breadcrumb={
+          <Breadcrumb
+            links={[
+              { label: 'Accueil', href: '/' },
+              { label: 'Observatoire', href: '/observatoire' },
+            ]}
+            current="Portrait de territoire"
+          />
+        }
         france={france}
         territories={territories}
         introduction={introduction}

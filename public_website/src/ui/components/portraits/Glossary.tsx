@@ -1,7 +1,13 @@
 import React, { useEffect, useRef } from 'react'
 import styled, { css } from 'styled-components'
 
-import { Container, Eyebrow, SectionTitle, visuallyHidden } from './styles'
+import {
+  Container,
+  Eyebrow,
+  screenOnly,
+  SectionTitle,
+  visuallyHidden,
+} from './styles'
 import {
   CONTACT_EMAIL,
   DATA_SOURCES,
@@ -19,7 +25,7 @@ import arrowUrl from '@/ui/image/arrowd.svg'
 // Sections de la page Lexique et références (maquette « Portrait de territoire –
 // Lexique et références »), dans l'ordre de la page.
 
-export function GlossaryHeader() {
+export function GlossaryHeader(props: { breadcrumb: React.ReactNode }) {
   return (
     <Intro as="section">
       <PageEyebrow>Portrait de territoire</PageEyebrow>
@@ -30,6 +36,7 @@ export function GlossaryHeader() {
         Les définitions utilisées dans les fiches territoriales, les sources des
         données et la façon dont elles sont calculées et protégées.
       </Paragraph>
+      <Crumbs>{props.breadcrumb}</Crumbs>
     </Intro>
   )
 }
@@ -212,6 +219,11 @@ function ReferenceList(props: {
 
 const Intro = styled(Container)`
   padding-top: 2.5rem;
+`
+
+const Crumbs = styled.div`
+  margin-top: 4rem;
+  ${screenOnly}
 `
 
 const PageEyebrow = styled(Eyebrow)`

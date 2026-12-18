@@ -3,31 +3,66 @@ import { flushSync } from 'react-dom'
 import styled, { css } from 'styled-components'
 
 import { ChartTooltip, cssNumber, visuallyHidden } from './styles'
-import type { Point } from '@/lib/portraits/contract'
+import type { Point, Value } from '@/lib/portraits/contract'
 import {
   formatFull,
   formatShort,
   isQuarter,
+  monthName,
   periodLabel,
+  periodRange,
+  SCHOOL_MONTHS,
   type Unit,
 } from '@/lib/portraits/values'
 
+// dashed : la seconde courbe d'un graphique est en pointillés, pour la distinguer
+// autrement que par la couleur.
 type PlottedSeries = {
   code: string
   label: string
   color: string
+  dashed?: boolean
   points: Point[]
 }
 
 // width : largeur du dessin avant la première mesure (rendu statique), à donner
 // pour une demi-carte. Ensuite, le dessin prend la largeur réelle de sa carte.
 // fromZero : axe des pourcentages de 0 à 100 % par pas de 25, au lieu de partir près des valeurs.
+// schoolYear : axe de septembre à août, où les courbes des années scolaires se superposent.
 type Props = {
   title: string
   series: PlottedSeries[]
   unit: Unit
   width?: number
   fromZero?: boolean
+  schoolYear?: boolean
+}
+
+// Abscisses : une position (key) par période livrée, ou par mois de l'année scolaire.
+type Axis = {
+  keys: string[]
+  keyOf: (period: string) => string
+  label: (key: string, shape: 'short' | 'long') => string
+  heading: string
+}
+
+function axisFor(series: PlottedSeries[], schoolYear: boolean): Axis {
+  if (schoolYear)
+    return {
+      keys: SCHOOL_MONTHS,
+      keyOf: (period) => period.slice(5),
+      label: monthName,
+      heading: 'Mois',
+    }
+  const periods = periodRange(
+    series.flatMap((line) => line.points.map(([period]) => period))
+  )
+  return {
+    keys: periods,
+    keyOf: (period) => period,
+    label: periodLabel,
+    heading: isQuarter(periods[0] ?? '') ? 'Trimestre' : 'Mois',
+  }
 }
 
 // Courbe par mois ou par trimestre, en SVG fait main : lisible sans JS, sans dépendance.
@@ -115,20 +150,26 @@ function axisScale(values: number[], unit: Unit, fromZero: boolean) {
 }
 
 export function LineChart(props: Props) {
-  const { title, series, unit, fromZero = false } = props
+  const { title, series, unit, fromZero = false, schoolYear = false } = props
   const [drawingRef, width] = useMeasuredWidth(props.width ?? FULL_WIDTH)
   const [hover, setHover] = useState<Hover>({
     index: null,
     last: 0,
     entering: false,
   })
-  const periods = Array.from(
-    new Set(series.flatMap((s) => s.points.map(([m]) => m)))
-  ).sort()
+  const axis = axisFor(series, schoolYear)
+  const { keys } = axis
+  // Valeur de chaque courbe à chaque position de l'axe ; absente si la data n'en livre pas.
+  const lines = series.map((line) => ({
+    ...line,
+    at: new Map<string, Value>(
+      line.points.map(([period, v]) => [axis.keyOf(period), v])
+    ),
+  }))
   const values = series.flatMap((s) =>
     s.points.flatMap(([, v]) => (v === null ? [] : [v]))
   )
-  if (periods.length === 0 || values.length === 0) {
+  if (keys.length === 0 || values.length === 0) {
     return <p>Donnée non disponible pour ce territoire</p>
   }
 
@@ -138,19 +179,19 @@ export function LineChart(props: Props) {
     (_, i) => min + i * step
   )
   const x = (index: number) =>
-    periods.length === 1
+    keys.length === 1
       ? (LEFT + width - RIGHT) / 2
-      : LEFT + (index * (width - LEFT - RIGHT)) / (periods.length - 1)
+      : LEFT + (index * (width - LEFT - RIGHT)) / (keys.length - 1)
   const y = (value: number) =>
     BOTTOM - ((value - min) / (max - min)) * (BOTTOM - TOP)
   const labelCount = Math.min(
     MAX_LABELS,
     Math.max(2, Math.floor((width - LEFT - RIGHT) / LABEL_SPACE))
   )
-  const labelEvery = Math.ceil(periods.length / labelCount)
+  const labelEvery = Math.ceil(keys.length / labelCount)
 
-  const positioned = (line: PlottedSeries) =>
-    line.points.map(([m, v]) => ({ m, v, i: periods.indexOf(m) }))
+  const positioned = (line: (typeof lines)[number]) =>
+    keys.map((key, i) => ({ i, v: line.at.get(key) ?? null }))
 
   const hoverLeft = LEFT - HOVER_MARGIN
   const hoverWidth = width - LEFT - RIGHT + 2 * HOVER_MARGIN
@@ -160,7 +201,7 @@ export function LineChart(props: Props) {
     const pointed =
       hoverLeft + ((event.clientX - box.left) / box.width) * hoverWidth
     let nearest = 0
-    periods.forEach((_, index) => {
+    keys.forEach((_, index) => {
       if (Math.abs(x(index) - pointed) < Math.abs(x(nearest) - pointed))
         nearest = index
     })
@@ -175,18 +216,18 @@ export function LineChart(props: Props) {
 
   // Une bulle par courbe à la période survolée : la plus haute au-dessus de son point,
   // les autres dessous ; aux extrémités, la bulle s'aligne sur le bord du dessin.
-  const shown = Math.min(hover.last, periods.length - 1)
-  const shownPeriod = periods[shown] ?? ''
-  const markers = series
+  const shown = Math.min(hover.last, keys.length - 1)
+  const shownKey = keys[shown] ?? ''
+  const markers = lines
     .flatMap((line) => {
-      const value = line.points.find(([m]) => m === shownPeriod)?.[1]
+      const value = line.at.get(shownKey)
       return value == null ? [] : [{ line, value, top: y(value) }]
     })
     .sort((a, b) => a.top - b.top)
   const horizontal =
     shown === 0
       ? '-14px'
-      : shown === periods.length - 1
+      : shown === keys.length - 1
         ? 'calc(-100% + 14px)'
         : '-50%'
   const visible = hover.index !== null
@@ -198,7 +239,7 @@ export function LineChart(props: Props) {
         .concat('opacity .15s')
         .join(', ')
 
-  const trace = (line: PlottedSeries) => {
+  const trace = (line: (typeof lines)[number]) => {
     let penDown = false
     return positioned(line)
       .map(({ v, i }) => {
@@ -218,7 +259,13 @@ export function LineChart(props: Props) {
       <Legend aria-hidden="true">
         {series.map((line) => (
           <li key={line.code}>
-            <Swatch style={{ background: line.color }} />
+            <Swatch
+              style={
+                line.dashed
+                  ? { height: 0, borderTop: `3px dashed ${line.color}` }
+                  : { background: line.color }
+              }
+            />
             {line.label}
           </li>
         ))}
@@ -242,23 +289,31 @@ export function LineChart(props: Props) {
               </AxisLabel>
             </g>
           ))}
-          {periods.map((m, index) =>
+          {keys.map((key, index) =>
             index % labelEvery === 0 ? (
               <AxisLabel
-                key={m}
+                key={key}
                 x={x(index)}
                 y={HEIGHT - 5}
                 // Sur la dernière période, l'étiquette centrée dépasserait du dessin.
-                textAnchor={index === periods.length - 1 ? 'end' : 'middle'}>
-                {periodLabel(m, 'short')}
+                textAnchor={index === keys.length - 1 ? 'end' : 'middle'}>
+                {axis.label(key, 'short')}
               </AxisLabel>
             ) : null
           )}
-          {series.map((line) => {
-            const defined = positioned(line).filter(
-              (p): p is { m: string; v: number; i: number } => p.v !== null
+          {lines.map((line) => {
+            const placed = positioned(line)
+            const defined = placed.filter(
+              (p): p is { i: number; v: number } => p.v !== null
             )
             const last = defined[defined.length - 1]
+            // Entre deux trous, un point ne trace aucun segment : un rond le montre.
+            const isolated = defined.filter(
+              ({ i }) =>
+                i !== last?.i &&
+                placed[i - 1]?.v == null &&
+                placed[i + 1]?.v == null
+            )
             return (
               <g key={line.code}>
                 <path
@@ -267,8 +322,12 @@ export function LineChart(props: Props) {
                   stroke={line.color}
                   strokeWidth={2}
                   strokeLinejoin="round"
-                  strokeLinecap="round"
+                  strokeLinecap={line.dashed ? 'butt' : 'round'}
+                  strokeDasharray={line.dashed ? '7 6' : undefined}
                 />
+                {isolated.map(({ i, v }) => (
+                  <circle key={i} cx={x(i)} cy={y(v)} r={3} fill={line.color} />
+                ))}
                 {last && (
                   <circle
                     cx={x(last.i)}
@@ -339,7 +398,7 @@ export function LineChart(props: Props) {
             }}>
             <span>
               {series.length === 1
-                ? `${line.label} · ${periodLabel(shownPeriod, 'short')}`
+                ? `${line.label} · ${axis.label(shownKey, 'short')}`
                 : line.label}
             </span>
             <span>{formatShort(value, unit)}</span>
@@ -351,9 +410,7 @@ export function LineChart(props: Props) {
           <caption>{title}</caption>
           <thead>
             <tr>
-              <th scope="col">
-                {isQuarter(periods[0] ?? '') ? 'Trimestre' : 'Mois'}
-              </th>
+              <th scope="col">{axis.heading}</th>
               {series.map((line) => (
                 <th scope="col" key={line.code}>
                   {line.label}
@@ -362,11 +419,11 @@ export function LineChart(props: Props) {
             </tr>
           </thead>
           <tbody>
-            {periods.map((m) => (
-              <tr key={m}>
-                <th scope="row">{periodLabel(m, 'long')}</th>
-                {series.map((line) => {
-                  const value = line.points.find(([pm]) => pm === m)?.[1]
+            {keys.map((key) => (
+              <tr key={key}>
+                <th scope="row">{axis.label(key, 'long')}</th>
+                {lines.map((line) => {
+                  const value = line.at.get(key)
                   return (
                     <td key={line.code}>
                       {value == null ? 'n.c.' : formatFull(value, unit)}

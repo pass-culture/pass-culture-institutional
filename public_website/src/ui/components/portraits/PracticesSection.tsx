@@ -30,7 +30,7 @@ import {
 type Props = { zones: Territory[]; blocks: Record<Code, Blocks> }
 
 // Couleurs par rang, comme la maquette ; « Autres » reste gris.
-const CATEGORY_COLORS = ['#320096', '#c1a3ff', '#2cbe6e', '#e1a605', '#f2497c']
+const CATEGORY_COLORS = ['#320096', '#c1a3ff', '#f8733d', '#2cbe6e', '#f2497c']
 const OTHERS_GRAY = '#cbcdd2'
 
 const AMOUNT_COLORS: Record<string, string> = {
@@ -141,6 +141,7 @@ export function PracticesSection(props: Props) {
           series={series.map((line) => ({
             ...line,
             color: AMOUNT_COLORS[line.code] ?? OTHERS_GRAY,
+            dashed: line.code === 'spent',
           }))}
         />
       </Content>

@@ -51,16 +51,21 @@ export default function PortraitPage(props: PortraitPageProps) {
           content={introSentence(territory, parent, territoryBlocks)}
         />
       </Head>
-      <Breadcrumb
-        links={[
-          { label: 'Accueil', href: '/' },
-          { label: 'Observatoire', href: '/observatoire' },
-          { label: 'Portrait de territoire', href: PORTRAITS_PATH },
-          ...ancestors.map((t) => ({ label: t.label, href: portraitHref(t) })),
-        ]}
-        current={territory.label}
-      />
       <PortraitHeader
+        breadcrumb={
+          <Breadcrumb
+            links={[
+              { label: 'Accueil', href: '/' },
+              { label: 'Observatoire', href: '/observatoire' },
+              { label: 'Portrait de territoire', href: PORTRAITS_PATH },
+              ...ancestors.map((t) => ({
+                label: t.label,
+                href: portraitHref(t),
+              })),
+            ]}
+            current={territory.label}
+          />
+        }
         territory={territory}
         parent={parent}
         backLink={backLink(territory, parent)}

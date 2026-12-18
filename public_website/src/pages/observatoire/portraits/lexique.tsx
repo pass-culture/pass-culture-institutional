@@ -33,15 +33,18 @@ export default function GlossaryPage() {
           content="Les définitions utilisées dans les fiches territoriales, les sources des données et la façon dont elles sont calculées et protégées."
         />
       </Head>
-      <Breadcrumb
-        links={[
-          { label: 'Accueil', href: '/' },
-          { label: 'Observatoire', href: '/observatoire' },
-          { label: 'Portrait de territoire', href: PORTRAITS_PATH },
-        ]}
-        current="Lexique et références"
+      <GlossaryHeader
+        breadcrumb={
+          <Breadcrumb
+            links={[
+              { label: 'Accueil', href: '/' },
+              { label: 'Observatoire', href: '/observatoire' },
+              { label: 'Portrait de territoire', href: PORTRAITS_PATH },
+            ]}
+            current="Lexique et références"
+          />
+        }
       />
-      <GlossaryHeader />
       <GlossaryTerms />
       <Timeline />
       <DataSources />

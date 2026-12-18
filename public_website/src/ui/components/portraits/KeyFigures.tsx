@@ -12,56 +12,56 @@ type Props = {
   territory: Territory
   figures: KeyFigure[]
   blocks: Blocks
-  home?: boolean // accueil : « La France, c'est… », bande plus proche de la carte
+  home?: boolean // accueil : « La France, c'est… »
 }
 
-const PER_PAGE = 3
+const VISIBLE = 3
 
-// « Rhône, c'est… » : chiffres clés de manifest.key_figures, trois par page avec des
-// flèches ; jusqu'à trois chiffres (accueil), une simple grille. Sous 1 000 px, tous
-// les chiffres sont en grille. Sur papier, ils sont tous en tuiles.
+// « Rhône, c'est… » : chiffres clés de manifest.key_figures, trois visibles, les
+// flèches avançant d'un chiffre ; jusqu'à trois chiffres (accueil), une simple grille.
+// Sous 1 000 px, tous les chiffres sont en grille. Sur papier, ils sont tous en tuiles.
 export function KeyFigures(props: Props) {
   const { territory, figures, blocks, home = false } = props
-  const [page, setPage] = useState(0)
-  const lastPage = Math.ceil(figures.length / PER_PAGE) - 1
+  const [first, setFirst] = useState(0)
+  const lastFirst = Math.max(0, figures.length - VISIBLE)
   const titleId = `chiffres-cles-${territory.code}`
 
   return (
     <React.Fragment>
-      <Band aria-labelledby={titleId} $home={home}>
+      <Band aria-labelledby={titleId}>
         <Inner $home={home}>
           <Heading>
             <SectionTitle id={titleId}>
               {home && 'La '}
               <mark>{territory.label}</mark>, c’est…
             </SectionTitle>
-            {lastPage > 0 && (
+            {lastFirst > 0 && (
               <Arrows>
                 <Arrow
                   type="button"
                   aria-label="Chiffre précédent"
                   aria-controls={`${titleId}-liste`}
-                  aria-disabled={page === 0}
-                  onClick={() => setPage(Math.max(0, page - 1))}>
+                  aria-disabled={first === 0}
+                  onClick={() => setFirst(Math.max(0, first - 1))}>
                   <ArrowIcon d="M19 12H5M12 19l-7-7 7-7" />
                 </Arrow>
                 <Arrow
                   type="button"
                   aria-label="Chiffre suivant"
                   aria-controls={`${titleId}-liste`}
-                  aria-disabled={page === lastPage}
-                  onClick={() => setPage(Math.min(lastPage, page + 1))}>
+                  aria-disabled={first === lastFirst}
+                  onClick={() => setFirst(Math.min(lastFirst, first + 1))}>
                   <ArrowIcon d="M5 12h14M12 5l7 7-7 7" />
                 </Arrow>
               </Arrows>
             )}
           </Heading>
-          <Viewport>
+          <Viewport $carousel={lastFirst > 0}>
             <Track
               id={`${titleId}-liste`}
-              $carousel={lastPage > 0}
+              $carousel={lastFirst > 0}
               style={{
-                transform: `translateX(calc(${-page} * (100% + 1.5rem)))`,
+                transform: `translateX(calc(${-first} * (${CARD_WIDTH} + ${CARD_GAP})))`,
               }}>
               {figures.map((figure) => {
                 const { value, unit } = readKeyFigure(blocks, figure)
@@ -123,13 +123,21 @@ function ArrowIcon(props: { d: string }) {
   )
 }
 
-// Sous ce seuil, plus de pages : tous les chiffres en grille.
+// Sous ce seuil, plus de carrousel : tous les chiffres en grille.
 const GRID_BELOW = '62.5rem'
 
-const Band = styled.section<{ $home: boolean }>`
-  ${({ theme, $home }) => css`
-    margin-top: ${$home ? '3.5rem' : '5.5rem'};
+// Trois cartes et leurs deux écarts remplissent la colonne du Container. Les
+// pourcentages se rapportent à la piste, aussi large que cette colonne.
+const CARD_GAP = '1.5rem'
+const CARD_WIDTH = `((100% - 2 * ${CARD_GAP}) / ${VISIBLE})`
+
+// Le bandeau sert de conteneur de requête : 100cqw est sa largeur, celle de la page
+// sans la barre de défilement.
+const Band = styled.section`
+  ${({ theme }) => css`
+    margin-top: 4rem;
     background: ${theme.colors.lightBlue};
+    container-type: inline-size;
     ${screenOnly}
   `}
 `
@@ -183,15 +191,28 @@ const Arrow = styled.button`
   `}
 `
 
-const Viewport = styled.div`
+// En carrousel, la fenêtre déborde du Container jusqu'aux bords du bandeau : les
+// cartes voisines dépassent à gauche et à droite, la première reste alignée sur le titre.
+const BLEED = `(max(0px, (100cqw - 77rem) / 2) + 2rem)`
+
+const Viewport = styled.div<{ $carousel: boolean }>`
   min-width: 0;
   overflow: hidden;
+
+  ${({ $carousel }) =>
+    $carousel &&
+    css`
+      @media (width >= ${GRID_BELOW}) {
+        margin-inline: calc(-1 * ${BLEED});
+        padding-inline: calc(${BLEED});
+      }
+    `}
 `
 
 const Track = styled.ul<{ $carousel: boolean }>`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
-  gap: 1.5rem;
+  gap: ${CARD_GAP};
   list-style: none;
 
   ${({ $carousel }) =>
@@ -202,7 +223,7 @@ const Track = styled.ul<{ $carousel: boolean }>`
         transition: transform 0.4s ease;
 
         & > li {
-          flex: 0 0 calc((100% - 3rem) / ${PER_PAGE});
+          flex: 0 0 calc(${CARD_WIDTH});
         }
       }
 

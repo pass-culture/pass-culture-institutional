@@ -3,7 +3,16 @@ import Link from 'next/link'
 import styled, { css } from 'styled-components'
 
 import { FranceMap, RegionMap } from './Maps'
-import { Container, Eyebrow, PrintOnly, screenOnly } from './styles'
+import {
+  Container,
+  Eyebrow,
+  HeroCrumbs,
+  heroGrid,
+  HeroMap,
+  HeroText,
+  PrintOnly,
+  screenOnly,
+} from './styles'
 import type { Blocks, Territory } from '@/lib/portraits/contract'
 import type { HeaderMap } from '@/lib/portraits/maps'
 import {
@@ -21,18 +30,27 @@ type Props = {
   blocks: Blocks
   map: HeaderMap | null
   lastMonthLabel: string
+  breadcrumb: React.ReactNode
 }
 
 export function PortraitHeader(props: Props) {
-  const { territory, parent, backLink, blocks, map, lastMonthLabel } = props
+  const {
+    territory,
+    parent,
+    backLink,
+    blocks,
+    map,
+    lastMonthLabel,
+    breadcrumb,
+  } = props
   // Sur papier, plus de lien ni de fil d'Ariane : la mention dit d'où vient la fiche.
   const address = `${SITE_URL}${PORTRAITS_PATH}/${territory.slug}`.replace(
     /^https?:\/\//,
     ''
   )
   return (
-    <Root>
-      <TextColumn>
+    <Root $withMap={map !== null}>
+      <HeroText>
         <PrintOnly>
           <PaperNote>
             Observatoire du pass Culture · Données à {lastMonthLabel} ·{' '}
@@ -51,7 +69,7 @@ export function PortraitHeader(props: Props) {
             Télécharger en PDF
           </Button>
         </PdfAction>
-      </TextColumn>
+      </HeroText>
       {map && (
         <MapZone>
           {map.kind === 'france' ? (
@@ -65,34 +83,17 @@ export function PortraitHeader(props: Props) {
           )}
         </MapZone>
       )}
+      <HeroCrumbs>{breadcrumb}</HeroCrumbs>
     </Root>
   )
 }
 
-const Root = styled(Container)`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3rem 5rem;
-  padding-top: 2.5rem;
-
-  @media print {
-    gap: 1.5rem;
-    padding-top: 0;
-  }
+// Pas de carte pour les DROM et les COM : le texte prend toute la ligne.
+const Root = styled(Container)<{ $withMap: boolean }>`
+  ${({ $withMap }) => heroGrid(23.75, $withMap ? 26.25 : null)}
 `
 
-const TextColumn = styled.div`
-  display: flex;
-  flex: 1 1 23.75rem;
-  flex-direction: column;
-  align-items: flex-start;
-`
-
-const MapZone = styled.div`
-  flex: 1 1 26.25rem;
-  min-width: 0;
-
+const MapZone = styled(HeroMap)`
   /* Sur papier, la carte laisse la place aux chiffres clés sur la première page. */
   @media print {
     max-width: 30rem;

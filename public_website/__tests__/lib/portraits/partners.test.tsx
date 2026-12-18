@@ -106,7 +106,7 @@ describe('PartnersSection', () => {
     expect(
       screen
         .getByRole('link', {
-          name: 'Voir la définition : Partenaires actifs par volet',
+          name: 'Voir le lexique : Partenaires actifs par volet',
         })
         .getAttribute('href')
     ).toBe('/observatoire/portraits/lexique#partenaire')

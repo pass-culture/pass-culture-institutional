@@ -142,6 +142,59 @@ const MONTHS = [
 
 // Les montants à l'expiration sont livrés par trimestre (« 2026-Q4 »), le reste par mois.
 export const isQuarter = (period: string) => /^\d{4}-Q[1-4]$/.test(period)
+const isMonth = (period: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
+
+function nextPeriod(period: string): string {
+  const [year = '', part = ''] = period.split('-')
+  if (isQuarter(period)) {
+    const quarter = Number(part.slice(1))
+    return quarter === 4 ? `${Number(year) + 1}-Q1` : `${year}-Q${quarter + 1}`
+  }
+  const month = Number(part)
+  return month === 12
+    ? `${Number(year) + 1}-01`
+    : `${year}-${String(month + 1).padStart(2, '0')}`
+}
+
+// Toutes les périodes de la première à la dernière livrée. La data omet une période
+// sans valeur (aucun crédit expiré ce trimestre-là) : elle garde quand même sa place
+// sur l'axe, et la courbe s'y interrompt.
+export function periodRange(periods: string[]): string[] {
+  const sorted = Array.from(new Set(periods)).sort()
+  const first = sorted[0]
+  const last = sorted[sorted.length - 1]
+  if (!first || !last) return []
+  if (!sorted.every(isMonth) && !sorted.every(isQuarter)) return sorted
+  const range = [first]
+  let period = first
+  while (period < last) {
+    period = nextPeriod(period)
+    range.push(period)
+  }
+  return range
+}
+
+// L'année scolaire va de septembre à août : « 2025-10 » en est le deuxième mois, « 10 ».
+export const SCHOOL_MONTHS = [
+  '09',
+  '10',
+  '11',
+  '12',
+  '01',
+  '02',
+  '03',
+  '04',
+  '05',
+  '06',
+  '07',
+  '08',
+]
+
+// « 10 » → « oct. » (axe) ou « octobre » (tableau)
+export function monthName(month: string, shape: 'short' | 'long'): string {
+  const names = shape === 'short' ? SHORT_MONTHS : MONTHS
+  return names[Number(month) - 1] ?? month
+}
 
 // « 2026-01 » → « janv. 26 » (axe) ou « janvier 2026 » (tableau)
 // « 2026-Q4 » → « T4 26 » (axe) ou « 4ᵉ trimestre 2026 » (tableau)

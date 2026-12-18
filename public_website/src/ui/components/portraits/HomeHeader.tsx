@@ -2,7 +2,14 @@ import React from 'react'
 import styled, { css } from 'styled-components'
 
 import { FranceMap } from './Maps'
-import { Container, screenOnly } from './styles'
+import {
+  Container,
+  HeroCrumbs,
+  heroGrid,
+  HeroMap,
+  HeroText,
+  screenOnly,
+} from './styles'
 import type { Territory } from '@/lib/portraits/contract'
 import type { FranceShapes } from '@/lib/portraits/maps'
 import { GLOSSARY_PATH, PORTRAITS_PATH } from '@/lib/portraits/texts'
@@ -13,13 +20,14 @@ type Props = {
   territories: Territory[]
   introduction: string
   map: FranceShapes
+  breadcrumb: React.ReactNode
 }
 
 export function HomeHeader(props: Props) {
-  const { france, territories, introduction, map } = props
+  const { france, territories, introduction, map, breadcrumb } = props
   return (
     <Root>
-      <TextColumn>
+      <HeroText>
         <Title>
           Portraits de <mark>territoires</mark>
         </Title>
@@ -32,32 +40,17 @@ export function HomeHeader(props: Props) {
             Lexique et références
           </Button>
         </Actions>
-      </TextColumn>
+      </HeroText>
       <MapZone>
         <FranceMap map={map} territories={territories} />
       </MapZone>
+      <HeroCrumbs>{breadcrumb}</HeroCrumbs>
     </Root>
   )
 }
 
 const Root = styled(Container)`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3rem 5rem;
-  padding-top: 2.5rem;
-
-  @media print {
-    gap: 1.5rem;
-    padding-top: 0;
-  }
-`
-
-const TextColumn = styled.div`
-  display: flex;
-  flex: 1 1 25rem;
-  flex-direction: column;
-  align-items: flex-start;
+  ${heroGrid(25, 27.5)}
 `
 
 const Title = styled.h1`
@@ -88,10 +81,7 @@ const Actions = styled.div`
   ${screenOnly}
 `
 
-const MapZone = styled.div`
-  flex: 1 1 27.5rem;
-  min-width: 0;
-
+const MapZone = styled(HeroMap)`
   @media print {
     max-width: 26rem;
     margin: 0 auto;

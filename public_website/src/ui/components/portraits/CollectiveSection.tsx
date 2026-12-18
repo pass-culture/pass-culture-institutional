@@ -22,8 +22,9 @@ import { readField } from '@/lib/portraits/values'
 
 type Props = { zones: Territory[]; blocks: Record<Code, Blocks> }
 
-// Une courbe par année scolaire, dans l'ordre chronologique : la plus récente
-// en violet, la précédente en rose, les plus anciennes en gris.
+// Une courbe par année scolaire, superposées de septembre à août et légendées dans
+// l'ordre chronologique : la plus récente en violet, la précédente en rose, les
+// plus anciennes en gris ; les années passées en pointillés.
 const YEAR_COLORS = ['#320096', '#eb0055']
 
 export function CollectiveSection(props: Props) {
@@ -80,9 +81,11 @@ export function CollectiveSection(props: Props) {
         title={`Part d’établissements ayant réservé ${zone.label_in}`}
         unit="percent"
         fromZero
+        schoolYear
         series={years.map((line, rank) => ({
           ...line,
           color: YEAR_COLORS[years.length - 1 - rank] ?? '#bdb8cc',
+          dashed: rank < years.length - 1, // années passées
         }))}
       />
     )

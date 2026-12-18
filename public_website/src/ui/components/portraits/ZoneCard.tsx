@@ -10,6 +10,7 @@ type Props = {
   id: string
   title: string
   subtitle?: string
+  description?: string // phrase d'explication sous le titre, commune à toutes les zones
   glossaryAnchor?: string
   zones: Territory[]
   gridRows?: number // lignes partagées avec la carte voisine (subgrid) : en-tête compris
@@ -21,8 +22,16 @@ type Props = {
 // À l'impression, on ne peut pas changer d'onglet : seule la zone de la fiche (la
 // première) s'imprime, quel que soit l'onglet ouvert à l'écran.
 export function ZoneCard(props: Props) {
-  const { id, title, subtitle, glossaryAnchor, zones, gridRows, children } =
-    props
+  const {
+    id,
+    title,
+    subtitle,
+    description,
+    glossaryAnchor,
+    zones,
+    gridRows,
+    children,
+  } = props
   const [active, setActive] = useState(0)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -63,10 +72,11 @@ export function ZoneCard(props: Props) {
         {glossaryAnchor && (
           <GlossaryLink
             href={`${GLOSSARY_PATH}#${glossaryAnchor}`}
-            aria-label={`Voir la définition : ${title}`}>
-            Voir la définition
+            aria-label={`Voir le lexique : ${title}`}>
+            Voir le lexique
           </GlossaryLink>
         )}
+        {description && <Description>{description}</Description>}
         {withTabs && (
           <Tabs role="tablist" aria-label="Zone affichée">
             {zones.map((zone, index) => (
@@ -151,14 +161,13 @@ const Card = styled.article<{ $rows?: number }>`
   `}
 `
 
-// Titre à gauche, lien vers le lexique à droite, onglets dessous ; en mobile, le titre
-// prend toute la ligne et le lien passe dessous. L'en-tête reste en ligne : en colonne,
-// la base de 100 % des onglets se calculerait sur sa hauteur et les pousserait hors de
-// la carte quand la grille fixe cette hauteur.
+// Titre à gauche, lien vers le lexique en haut à droite, y compris en mobile ; puis
+// l'explication et les onglets, chacun sur toute la ligne. L'en-tête reste en ligne :
+// en colonne, la base de 100 % des onglets se calculerait sur sa hauteur et les
+// pousserait hors de la carte quand la grille fixe cette hauteur.
 const Header = styled.div`
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
 `
@@ -166,16 +175,28 @@ const Header = styled.div`
 const Title = styled.h3`
   ${({ theme }) => css`
     display: flex;
+    flex: 1 1 0;
     align-items: center;
     gap: 0.625rem;
+    min-width: 0;
     font-size: ${theme.fonts.sizes['2xl']};
     line-height: 1.35;
     font-weight: ${theme.fonts.weights.bold};
     color: ${theme.colors.secondary};
 
     @media screen and (width <= 43.75rem) {
-      flex-basis: 100%;
+      font-size: ${theme.fonts.sizes.l};
     }
+  `}
+`
+
+const Description = styled.p`
+  ${({ theme }) => css`
+    flex: 1 0 100%;
+    font-size: ${theme.fonts.sizes.xs};
+    line-height: 1.5;
+    font-weight: ${theme.fonts.weights.medium};
+    color: #4d4d4d;
   `}
 `
 
@@ -195,6 +216,7 @@ const GlossaryLink = styled(Link)`
     display: inline-flex;
     flex: none;
     align-items: center;
+    margin-left: auto;
     min-height: 1.5rem;
     font-size: ${theme.fonts.sizes.xs};
     line-height: 1.4;
@@ -232,6 +254,11 @@ const Tab = styled.button`
     &[aria-selected='true'] {
       border-bottom-color: ${theme.colors.secondary};
       color: ${theme.colors.secondary};
+    }
+
+    &:hover {
+      border-bottom-color: ${theme.colors.primary};
+      color: ${theme.colors.primary};
     }
   `}
 `

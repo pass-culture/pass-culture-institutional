@@ -24,6 +24,7 @@ describe('PortraitHeader', () => {
         blocks={blocks['D69']!}
         map={null}
         lastMonthLabel={lastMonthLabel}
+        breadcrumb={null}
       />
     )
 
@@ -43,6 +44,7 @@ describe('PortraitHeader', () => {
         blocks={blocks['D69']!}
         map={null}
         lastMonthLabel={lastMonthLabel}
+        breadcrumb={null}
       />
     )
 
