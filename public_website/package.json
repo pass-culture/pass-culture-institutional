@@ -7,6 +7,7 @@
   "scripts": {
     "build": "yarn generate-faq && yarn generate-sitemap && next build",
     "dev": "next dev --turbo",
+    "dev:portraits": "node scripts/portraits/generateDemoData.mjs .portraits-demo && PORTRAITS_ENABLED=true PORTRAITS_DATA_DIR=.portraits-demo next dev --turbo",
     "start": "next start",
     "test": "vitest",
     "test:run": "vitest run",

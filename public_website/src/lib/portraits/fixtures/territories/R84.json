@@ -1,0 +1,365 @@
+{
+  "schema_version": "1.0.0",
+  "last_month": "2026-12",
+  "code": "R84",
+  "blocks": {
+    "beneficiary": {
+      "total_beneficiaries": 590400,
+      "total_actual_beneficiaries": 225800,
+      "share_in_qpv": 9,
+      "share_rural": 27
+    },
+    "beneficiary_coverage": {
+      "series": [
+        {
+          "code": "19",
+          "label": "18 ans",
+          "points": [
+            ["2026-01", 80.2],
+            ["2026-02", 80.8],
+            ["2026-03", 80.8],
+            ["2026-04", 80.4],
+            ["2026-05", 80.5],
+            ["2026-06", 81.1],
+            ["2026-07", 81.6],
+            ["2026-08", 81.5],
+            ["2026-09", 81.3],
+            ["2026-10", 81.4],
+            ["2026-11", 82.1],
+            ["2026-12", 82.5]
+          ],
+          "last_value": 82.5
+        },
+        {
+          "code": "18",
+          "label": "17 ans",
+          "points": [
+            ["2026-01", 71.5],
+            ["2026-02", 71.9],
+            ["2026-03", 71.9],
+            ["2026-04", 71.7],
+            ["2026-05", 71.8],
+            ["2026-06", 72.2],
+            ["2026-07", 72.6],
+            ["2026-08", 72.6],
+            ["2026-09", 72.3],
+            ["2026-10", 72.5],
+            ["2026-11", 73],
+            ["2026-12", 73.3]
+          ],
+          "last_value": 73.3
+        }
+      ]
+    },
+    "cultural_partner_activity": {
+      "total_active_partners_global": 4610,
+      "total_cumulative_activated_partners_global": 5480,
+      "share_active_partners_collective": 39,
+      "breakdown": [
+        {
+          "code": "individual_only",
+          "label": "Individuel uniquement",
+          "value": 2810,
+          "share": 61
+        },
+        {
+          "code": "dual_part",
+          "label": "Les deux volets",
+          "value": 1430,
+          "share": 31
+        },
+        {
+          "code": "collective_only",
+          "label": "Collectif uniquement",
+          "value": 370,
+          "share": 8
+        }
+      ]
+    },
+    "cultural_partner_activity_by_type": {
+      "breakdown": [
+        {
+          "code": "spectacle_vivant",
+          "label": "Spectacle vivant",
+          "value": 1141
+        },
+        {
+          "code": "autre",
+          "label": "Autre",
+          "value": 649
+        },
+        {
+          "code": "librairie",
+          "label": "Librairie",
+          "value": 524
+        },
+        {
+          "code": "pratique_artistique",
+          "label": "Pratique artistique",
+          "value": 299
+        },
+        {
+          "code": "arts_visuels",
+          "label": "Arts visuels, galerie",
+          "value": 294
+        },
+        {
+          "code": "cinema",
+          "label": "Cinéma",
+          "value": 230
+        },
+        {
+          "code": "musique_live",
+          "label": "Musique live",
+          "value": 143
+        },
+        {
+          "code": "centre_culturel",
+          "label": "Centre culturel",
+          "value": 143
+        }
+      ]
+    },
+    "cultural_partner_booking": {
+      "total_bookings": 5610000,
+      "total_revenue_amount": 106900000,
+      "total_collective_bookings": 98400,
+      "total_collective_amount_spent": 41200000
+    },
+    "beneficiary_booking": {
+      "total_used_bookings": 1849700,
+      "breakdown": [
+        {
+          "code": "LIVRE",
+          "label": "Livre",
+          "value": 832600,
+          "share": 45
+        },
+        {
+          "code": "CINEMA",
+          "label": "Cinéma",
+          "value": 240580,
+          "share": 13
+        },
+        {
+          "code": "MUSIQUE_ENREGISTREE",
+          "label": "Musique enregistrée",
+          "value": 189520,
+          "share": 10
+        },
+        {
+          "code": "SPECTACLE",
+          "label": "Spectacle",
+          "value": 166060,
+          "share": 9
+        },
+        {
+          "code": "MUSEE",
+          "label": "Musée, patrimoine",
+          "value": 128800,
+          "share": 7
+        },
+        {
+          "code": "autres",
+          "label": "Autres",
+          "value": 292140,
+          "share": 16
+        }
+      ]
+    },
+    "diversity": {
+      "total_expired_deposit_beneficiaries": 61200,
+      "share_3plus_category_booked_beneficiaries": 53
+    },
+    "diversity_by_category": {
+      "breakdown": [
+        {
+          "code": "CINEMA",
+          "label": "Cinéma",
+          "value": 46512,
+          "share": 76
+        },
+        {
+          "code": "LIVRE",
+          "label": "Livre",
+          "value": 45900,
+          "share": 75
+        },
+        {
+          "code": "MUSIQUE_LIVE",
+          "label": "Concert, festival",
+          "value": 20808,
+          "share": 34
+        },
+        {
+          "code": "MUSIQUE_ENREGISTREE",
+          "label": "Musique enregistrée",
+          "value": 12240,
+          "share": 20
+        },
+        {
+          "code": "JEU",
+          "label": "Jeu",
+          "value": 10404,
+          "share": 17
+        },
+        {
+          "code": "FILM",
+          "label": "Film, VOD",
+          "value": 7956,
+          "share": 13
+        }
+      ]
+    },
+    "diversity_amount": {
+      "series": [
+        {
+          "code": "deposit",
+          "label": "Octroyé",
+          "last_value": 332,
+          "points": [
+            ["2024-Q4", 288],
+            ["2025-Q1", 292],
+            ["2025-Q2", 297],
+            ["2025-Q3", 302],
+            ["2025-Q4", 306],
+            ["2026-Q1", 311],
+            ["2026-Q2", 315],
+            ["2026-Q3", 325],
+            ["2026-Q4", 332]
+          ]
+        },
+        {
+          "code": "spent",
+          "label": "Dépensé",
+          "last_value": 286,
+          "points": [
+            ["2024-Q4", 231],
+            ["2025-Q1", 235],
+            ["2025-Q2", 239],
+            ["2025-Q3", 242],
+            ["2025-Q4", 246],
+            ["2026-Q1", 250],
+            ["2026-Q2", 257],
+            ["2026-Q3", 273],
+            ["2026-Q4", 286]
+          ]
+        }
+      ]
+    },
+    "institution_activity": {
+      "scholar_year": "2026-2027",
+      "total_institutions": 3280,
+      "total_engaged_institutions": 2310,
+      "share_engaged_institutions": 70,
+      "total_collective_bookings": 13870,
+      "total_collective_amount_spent": 5020000,
+      "share_deposit_spent": 40,
+      "series": [
+        {
+          "code": "2026-2027",
+          "label": "2026-2027",
+          "points": [
+            ["2026-09", 37],
+            ["2026-10", 55],
+            ["2026-11", 63.5],
+            ["2026-12", 68.8]
+          ],
+          "last_value": 68.8
+        },
+        {
+          "code": "2025-2026",
+          "label": "2025-2026",
+          "last_value": 88,
+          "points": [
+            ["2025-09", 35],
+            ["2025-10", 53],
+            ["2025-11", 61],
+            ["2025-12", 67],
+            ["2026-01", 71],
+            ["2026-02", 75],
+            ["2026-03", 79],
+            ["2026-04", 82],
+            ["2026-05", 85],
+            ["2026-06", 87],
+            ["2026-07", 88],
+            ["2026-08", 88]
+          ]
+        }
+      ]
+    },
+    "student_coverage": {
+      "scholar_year": "2026-2027",
+      "total_engaged_students": 189000,
+      "share_engaged_students": 25
+    },
+    "institution_booking_collective_by_domain": {
+      "breakdown": [
+        {
+          "code": "Théâtre, expression dramatique, marionnettes",
+          "label": "Théâtre, expression dramatique, marionnettes",
+          "value": 4476,
+          "share": 32
+        },
+        {
+          "code": "Cinéma, audiovisuel",
+          "label": "Cinéma, audiovisuel",
+          "value": 3294,
+          "share": 24
+        },
+        {
+          "code": "Musique",
+          "label": "Musique",
+          "value": 1849,
+          "share": 13
+        },
+        {
+          "code": "Culture scientifique, technique et industrielle",
+          "label": "Culture scientifique, technique et industrielle",
+          "value": 1684,
+          "share": 12
+        },
+        {
+          "code": "Patrimoine",
+          "label": "Patrimoine",
+          "value": 1490,
+          "share": 11
+        }
+      ]
+    },
+    "institution_booking_collective_by_format": {
+      "breakdown": [
+        {
+          "code": "Représentation",
+          "label": "Représentation",
+          "value": 5152,
+          "share": 37
+        },
+        {
+          "code": "Atelier de pratique",
+          "label": "Atelier de pratique",
+          "value": 3956,
+          "share": 29
+        },
+        {
+          "code": "Visite guidée",
+          "label": "Visite guidée",
+          "value": 2484,
+          "share": 18
+        },
+        {
+          "code": "Rencontre",
+          "label": "Rencontre",
+          "value": 1886,
+          "share": 14
+        },
+        {
+          "code": "Projection audiovisuelle",
+          "label": "Projection audiovisuelle",
+          "value": 1748,
+          "share": 13
+        }
+      ]
+    }
+  }
+}
