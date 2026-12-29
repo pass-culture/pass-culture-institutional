@@ -9,60 +9,18 @@ permissions:
 
 jobs:
   build-image-cms:
-    runs-on: ubuntu-22.04
-    environment:
-      name: site-instit-production
-      deployment: false
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      with:
-        persist-credentials: false
-    - name: Authentification to Google to get secret
-      uses: 'google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093' # v3.0.0
-      with:
-        workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
-        service_account: ${{ vars.SITE_INSTIT_CD_SERVICE_ACCOUNT }}
-    - name: build image
-      id: 'build'
-      uses: pass-culture/common-workflows/actions/build-docker-image@7ebd9f4b39a558370a8a7a125413f1faad7d638c # build-docker-image/v0.3.0
-      with:
-        image: pc-institutional 
-        push: true 
-        context: content_management_system
-        gcp_workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
-        artifact_registry_service_account: ${{ vars.SITE_INSTIT_CD_SERVICE_ACCOUNT }}
-        cosign_kms_key: ${{ vars.COSIGN_KMS_KEY }}
+    uses: ./.github/workflows/reusable_build_docker_image.yml
+    with:
+      image: pc-institutional
+      context: content_management_system
+      environment: production
 
   build-image-public-site-preview:
-    runs-on: ubuntu-22.04
-    environment:
-      name: site-instit-production
-      deployment: false
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      with:
-          persist-credentials: false
-    - name: Authentification to Google to get secret
-      uses: 'google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093' # v3.0.0
-      with:
-        workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
-        service_account: ${{ vars.SITE_INSTIT_CD_SERVICE_ACCOUNT }}
-    - name: build image
-      id: 'build'
-      uses: pass-culture/common-workflows/actions/build-docker-image@7ebd9f4b39a558370a8a7a125413f1faad7d638c # build-docker-image/v0.3.0
-      with:
-        image: pc-institutional-public-site-preview
-        push: true 
-        context: public_website
-        gcp_workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
-        artifact_registry_service_account: ${{ vars.SITE_INSTIT_CD_SERVICE_ACCOUNT }}
-        cosign_kms_key: ${{ vars.COSIGN_KMS_KEY }}
+    uses: ./.github/workflows/reusable_build_docker_image.yml
+    with:
+      image: pc-institutional-public-site-preview
+      context: public_website
+      environment: production
 
   deploy-cms-production:
     uses: ./.github/workflows/reusable_cms_deploy.yml

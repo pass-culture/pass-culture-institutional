@@ -1,0 +1,95 @@
+name: Build, push and sign Docker image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        type: string
+        description: Image name in Artifact Registry
+        required: true
+      context:
+        type: string
+        description: Docker build context directory
+        required: true
+      environment:
+        type: string
+        description: Target environment (testing or production)
+        required: true
+
+permissions: {}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-22.04
+    environment:
+      name: site-instit-${{ inputs.environment }}
+      deployment: false
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      IMAGE_REF: europe-west1-docker.pkg.dev/passculture-infra-prod/pass-culture-artifact-registry/${{ inputs.image }}
+      BUILD_CONTEXT: ${{ inputs.context }}
+      COSIGN_KMS_KEY: ${{ vars.COSIGN_KMS_KEY }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: |
+          SANITIZED_REF="${GITHUB_REF_NAME//\//-}"
+          docker buildx build --load \
+            --tag "$IMAGE_REF:$GITHUB_SHA" \
+            --tag "$IMAGE_REF:$SANITIZED_REF" \
+            "$BUILD_CONTEXT"
+
+      - name: Authenticate to Google Cloud (Docker)
+        id: google-auth-docker
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          token_format: access_token
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
+          service_account: ${{ vars.SITE_INSTIT_CD_SERVICE_ACCOUNT }}
+
+      - name: Log in to Artifact Registry
+        uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2 # v4.0.0
+        with:
+          registry: europe-west1-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.google-auth-docker.outputs.access_token }}
+
+      - name: Push image
+        id: push
+        run: |
+          SANITIZED_REF="${GITHUB_REF_NAME//\//-}"
+          docker push "$IMAGE_REF:$GITHUB_SHA"
+          docker push "$IMAGE_REF:$SANITIZED_REF"
+          IMAGE_DIGEST="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE_REF:$GITHUB_SHA")"
+          test -n "$IMAGE_DIGEST"
+          echo "digest=$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate to Google Cloud (KMS)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PRD }}
+          service_account: ${{ vars.SITE_INSTIT_CD_SERVICE_ACCOUNT }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+
+      - name: Sign image
+        env:
+          IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          # Legacy signature format is required until policy-controller supports KMS with cosign v3 
+          # see issue https://github.com/sigstore/policy-controller/issues/1958
+          cosign sign \
+            --yes \
+            --use-signing-config=false \
+            --new-bundle-format=false \
+            --tlog-upload=false \
+            --key "gcpkms://$COSIGN_KMS_KEY" \
+            "$IMAGE_DIGEST"
