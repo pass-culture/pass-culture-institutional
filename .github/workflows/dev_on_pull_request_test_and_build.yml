@@ -63,14 +63,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: build image
-        id: "build"
-        uses: pass-culture/common-workflows/actions/build-docker-image@7ebd9f4b39a558370a8a7a125413f1faad7d638c # build-docker-image/v0.3.0
-        with:
-          image: pc-institutional
-          push: false
-          sign: false
-          context: content_management_system
+      - name: Build image
+        run: docker buildx build content_management_system
 
   build-image-public-site-preview:
     runs-on: ubuntu-22.04
@@ -78,11 +72,5 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: build image
-        id: "build"
-        uses: pass-culture/common-workflows/actions/build-docker-image@7ebd9f4b39a558370a8a7a125413f1faad7d638c # build-docker-image/v0.3.0
-        with:
-          image: pc-institutional-public-site-preview
-          push: false
-          sign: false
-          context: public_website
+      - name: Build image
+        run: docker buildx build public_website
